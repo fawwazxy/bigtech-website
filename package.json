@@ -1,0 +1,1 @@
+{"type":"module","private":true,"name":"bigtech-website","scripts":{"build":"node build.mjs"}}

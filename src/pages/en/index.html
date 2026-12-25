@@ -1,0 +1,163 @@
+<section class="hero" aria-labelledby="hero-h">
+  <div class="hero__text">
+    <h1 id="hero-h">Training that moves your people forward.</h1>
+    <p class="lead">HRD Corp claimable programmes in IT, soft skills and quality management, shaped around your organisation. We handle the paperwork. You focus on development.</p>
+    <p class="hero__cta"><a class="btn" href="#quote">Request a quotation{{arrow}}</a><a class="btn btn--line" href="{{root}}training/">Browse training</a></p>
+  </div>
+  <div class="grid5">{{heroGrid}}<button class="motion motion--hero" type="button" data-motion hidden>{{iPause}}{{iPlay}}<span class="vh" data-motion-label>Pause animation</span></button></div>
+</section>
+
+<section class="cred" aria-label="Registration and status">
+  <ul class="wrap cred__list">
+    <li>HRD Corp training provider</li>
+    <li>Registered with the Ministry of Finance</li>
+    <li>Bumiputera owned</li>
+    <li>Established 2011</li>
+  </ul>
+</section>
+
+<section class="finder" aria-labelledby="finder-h" data-finder>
+  <div class="wrap">
+    <form class="finder__form" role="search" action="{{root}}training/" method="get">
+      <h2 id="finder-h"><label for="q">What does your team need to learn?</label></h2>
+      <div class="finder__field">
+        {{iSearch}}
+        <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Try &quot;Excel&quot;, &quot;leadership&quot; or &quot;ISO&quot;" aria-describedby="finder-count">
+        <button class="btn finder__go" type="submit" data-finder-go>Search</button>
+      </div>
+      <fieldset class="chips">
+        <legend class="vh">Filter by category</legend>
+        <label class="chip"><input type="radio" name="category" value="" checked><span>All</span></label>{{finderChips}}
+      </fieldset>
+    </form>
+    <div class="finder__out">
+      <p class="finder__count" id="finder-count" role="status" data-finder-count>{{courseTotal}} programmes in five categories</p>
+      <ul class="courses" data-finder-results>{{finderDefault}}</ul>
+      <p data-finder-more><a class="link" href="{{root}}training/">See all training{{arrow}}</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section cats" aria-labelledby="cats-h">
+  <div class="wrap">
+    <h2 id="cats-h">One training partner for every kind of skill</h2>
+    <div class="cats__grid">{{categories}}</div>
+  </div>
+  {{ribbon}}
+</section>
+
+<section class="section claim" aria-labelledby="claim-h">
+  <div class="wrap">
+    <h2 id="claim-h">Claimable training, without the paperwork headache</h2>
+    <ol class="steps live">
+      <li><h3>Documentation</h3><p>We prepare the documents your application needs.</p></li>
+      <li><h3>Training</h3><p>We deliver the programme, customised to your objectives.</p></li>
+      <li><h3>Claim</h3><p>We support you through the HRD Corp claim.</p></li>
+      <li><h3>Certification</h3><p>Your participants receive their certificates.</p></li>
+    </ol>
+    <p><a class="btn btn--line" href="{{root}}hrd-corp-claims/">See how claims work{{arrow}}</a></p>
+  </div>
+</section>
+
+<section class="numbers" aria-labelledby="num-h">
+  {{numberTiles}}
+  <div class="wrap numbers__in">
+    <dl class="figures" data-figures>{{figures}}</dl>
+    <h2 id="num-h">Trusted by organisations across Malaysia</h2>
+  </div>
+</section>
+
+<section class="section classes" aria-labelledby="cls-h">
+  <div class="wrap">
+    <div class="classes__head">
+      <h2 id="cls-h">Upcoming public classes</h2>
+      <p>Join a scheduled class, or ask us to run it privately for your team.</p>
+      <p><a class="btn btn--line" href="{{root}}public-schedule/">View the full schedule{{arrow}}</a></p>
+    </div>
+    <p class="tbc" data-sample-note{{sampleHidden}}>[SAMPLE DATES: these rows show the layout only. New schedule to be supplied.]</p>
+    <ul class="clist" data-classes data-src="{{root}}data/schedule.csv">{{classes}}</ul>
+  </div>
+</section>
+
+<section class="section why" aria-labelledby="why-h">
+  <div class="wrap why__in">
+    <div class="photo photo--br why__photo"><div class="live drift">{{photoWhy}}</div></div>
+    <div class="why__text">
+      <h2 id="why-h">Built around your objectives, not a fixed syllabus</h2>
+      <h3>We listen first.</h3>
+      <p>We shape each workshop around your goals, rather than the other way round.</p>
+      <h3>We match the right trainer.</h3>
+      <p>Our network covers technical, management and industry specialists.</p>
+      <h3>We take care of the paperwork.</h3>
+      <p>Your team spends its time on development, not documents.</p>
+      <h3>We stay involved.</h3>
+      <p>We help learning transfer from the classroom to the workplace.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section partners" aria-labelledby="par-h">
+  <div class="wrap">
+    <h2 id="par-h">Working with recognised organisations</h2>
+    <p class="partners__note"><span class="tbc">[LOGOS: each one to be supplied once the company confirms the relationship is current]</span></p>
+    <ul class="logos">{{logos}}</ul>
+  </div>
+</section>
+
+<section class="section founder" aria-labelledby="fou-h">
+  <div class="wrap founder__in">
+    <div class="founder__text">
+      <h2 id="fou-h">“Putting Malaysia at the forefront of human capital development.”</h2>
+      <p class="founder__name"><strong>Haslina Hamidon</strong><br>Founder Chairman &amp; CEO</p>
+      <p><span class="tbc">[CONFIRM: wording adapted from Haslina Hamidon’s profile. Approval needed before it is shown as a quotation.]</span></p>
+      <p><a class="link" href="{{root}}about/">Meet our founder{{arrow}}</a></p>
+    </div>
+    <div class="founder__art">{{founderTiles}}<div class="founder__pic"><img src="{{root}}assets/img/founder.webp" width="210" height="218" alt="Portrait of Haslina Hamidon" loading="lazy" decoding="async"></div></div>
+  </div>
+</section>
+
+<section class="section insights" aria-labelledby="ins-h">
+  <div class="wrap">
+    <div class="insights__head"><h2 id="ins-h">Ideas for developing your people</h2><p><a class="link" href="{{root}}insights/">View all articles{{arrow}}</a></p></div>
+    <article class="ins ins--lead">
+      <div class="photo photo--bl"><div class="live drift" style="--l:-9s">{{photoInsight}}</div></div>
+      <h3><a href="{{root}}insights/">Transforming Data into Actionable Insights</a></h3>
+      <p><span class="tbc">[ARTICLE SUMMARY: to be supplied]</span></p>
+    </article>
+    <div class="ins__two">
+      <article class="ins">
+        <h3><a href="{{root}}insights/">Upskilling Strategies for Tech Professionals</a></h3>
+        <p><span class="tbc">[ARTICLE SUMMARY: to be supplied]</span></p>
+      </article>
+      <article class="ins">
+        <h3><a href="{{root}}insights/">Approved Learning &amp; Training Institutions (ALTI)</a></h3>
+        <p><span class="tbc">[ARTICLE: to be rewritten before publication]</span></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="quote" id="quote" aria-labelledby="quote-h">
+  <div class="wrap quote__grid">
+    <div class="quote__side">
+      <h2 id="quote-h">Tell us what your team needs.</h2>
+      <p class="lead">Share a few details and we’ll recommend a suitable programme.</p>
+      <p>Prefer to talk? Call <a href="tel:+60364114143">+603-6411 4143</a> or <a href="{{whatsapp}}" rel="noopener">message us on WhatsApp</a>. <span class="tbc">[CONFIRM: WhatsApp number]</span></p>
+      {{quoteTiles}}
+    </div>
+    <form class="qform" data-quote novalidate action="{{formEndpoint}}" method="post">
+      <div class="qform__sum f--wide" tabindex="-1" hidden data-form-summary></div>
+      <div class="f"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required data-msg="Enter your name"></div>
+      <div class="f"><label for="f-co">Company</label><input id="f-co" name="company" autocomplete="organization" required data-msg="Enter your company name"></div>
+      <div class="f"><label for="f-em">Work email</label><input id="f-em" name="email" type="email" autocomplete="email" required data-msg="Enter an email address, such as name@company.com"></div>
+      <div class="f"><label for="f-ph">Phone</label><input id="f-ph" name="phone" type="tel" autocomplete="tel" required pattern="[0-9+()\-\s]{8,}" data-msg="Enter a phone number with at least 8 digits"></div>
+      <div class="f f--wide"><label for="f-need">What would you like to improve?</label><textarea id="f-need" name="need" rows="4" required data-msg="Tell us the course, topic or skill you need" aria-describedby="need-hint"></textarea><p class="f__hint" id="need-hint">For example, a course name, the number of people and a preferred month.</p></div>
+      <div class="f f--trap" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <input type="hidden" name="source_page" value="Home"><input type="hidden" name="course"><input type="hidden" name="class_date">
+      <div class="f f--wide f--check"><input id="f-ok" name="consent" type="checkbox" value="yes" required data-msg="Tick this box so we can reply to you"><label for="f-ok">I agree that Big Tech Sdn Bhd may use my details to respond to this enquiry. Read our <a href="{{root}}privacy-policy/">privacy policy</a>.</label></div>
+      <div class="f f--wide f--check"><input id="f-news" name="marketing" type="checkbox" value="yes"><label for="f-news">Send me schedule updates and training news. (Optional)</label></div>
+      <div class="f--wide"><button class="btn" type="submit" data-send>Request a quotation{{arrow}}</button></div>
+      <div class="f--wide qform__status" role="status" data-form-status></div>
+    </form>
+  </div>
+</section>

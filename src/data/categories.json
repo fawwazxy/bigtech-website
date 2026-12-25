@@ -1,0 +1,12 @@
+[
+  { "id": "it-digital", "name": "IT and digital", "short": "IT and digital", "line": "From Microsoft 365 to cloud, cybersecurity and data.",
+    "examples": ["microsoft-excel-level-1", "power-bi-essentials", "generative-ai-for-business", "comptia-network-plus"] },
+  { "id": "leadership-soft-skills", "name": "Leadership and soft skills", "short": "Soft skills", "line": "Communication, management and personal effectiveness.",
+    "examples": ["the-new-manager", "coaching-and-mentoring", "presentation-skills", "time-management"] },
+  { "id": "quality-management", "name": "Quality management", "short": "Quality", "line": "ISO, Lean, Six Sigma and practical quality tools.",
+    "examples": ["iso-9001-awareness", "six-sigma-green-belt", "value-stream-mapping", "structured-5s"] },
+  { "id": "team-building-events", "name": "Team building and events", "short": "Team building", "line": "Indoor, outdoor, family day and seminar programmes.",
+    "examples": ["indoor-team-building", "outdoor-team-building", "family-days", "motivation-programmes"] },
+  { "id": "industry-community", "name": "Industry and community", "short": "Industry and community", "line": "Retail, hospitality, halal, inclusion and entrepreneurship.",
+    "examples": ["retail-operation", "food-and-beverage-service", "halal-quality-assurance", "job-coach-for-pwd"] }
+]
