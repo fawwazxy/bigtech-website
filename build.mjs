@@ -24,7 +24,7 @@ const icon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d
 const icons = {
   iSearch: icon('M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.2 15.2L21 21'), iDown: icon('M6 9l6 6 6-6'), iMenu: icon('M3 7h18M3 12h18M3 17h18'), iClose: icon('M5 5l14 14M19 5L5 19'),
   iList: icon('M9 6h12M9 12h12M9 18h12M3 6h2M3 12h2M3 18h2'),
-  iPause: icon('M8 5v14M16 5v14'), iPlay: icon('M7 4l12 8-12 8z'), iPhone: icon('M4 4h5l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v5h-2A14 14 0 0 1 4 6z'), iChat: icon('M4 4h16v12h-9l-5 4v-4H4z'),
+  iPhone: icon('M4 4h5l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v5h-2A14 14 0 0 1 4 6z'), iChat: icon('M4 4h16v12h-9l-5 4v-4H4z'),
 };
 
 const picture = (root, n, ws, w, h, alt, sizes, attrs = 'loading="lazy" decoding="async"') => `<picture><source type="image/avif" srcset="${ws.map(x => `${root}assets/img/${n}-${x}.avif ${x}w`).join(', ')}" sizes="${sizes}"><img src="${root}assets/img/${n}-${ws[1]}.webp" srcset="${ws.map(x => `${root}assets/img/${n}-${x}.webp ${x}w`).join(', ')}" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}" ${attrs}></picture>`;

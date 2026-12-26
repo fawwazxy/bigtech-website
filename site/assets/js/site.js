@@ -103,17 +103,12 @@ const menu = $('[data-menu]');
 $('[data-menu-open]').addEventListener('click', () => menu.showModal());
 $$('[data-menu-close]').forEach(b => b.addEventListener('click', () => menu.close()));
 
-/* Continuous motion: off-screen sections rest, and the pause button stops everything */
+/* Continuous motion: off-screen sections rest. People who ask their device for less motion get a still page */
 const html = document.documentElement, moving = matchMedia('(prefers-reduced-motion: no-preference)');
-const store = v => { try { return v === undefined ? localStorage.getItem('motion') : localStorage.setItem('motion', v); } catch { return null; } };
-const labels = () => { const paused = html.matches('.still, .calm'); $$('[data-motion]').forEach(b => { b.hidden = !moving.matches || !$('.live'); $('[data-motion-label]', b).textContent = paused ? 'Play animation' : 'Pause animation'; }); };
-if (store() === 'off') html.classList.add('calm');
-moving.addEventListener('change', labels); labels();
-$$('[data-motion]').forEach(b => b.addEventListener('click', () => { const paused = html.matches('.still, .calm'); html.classList.remove('calm'); html.classList.toggle('still', !paused); store(paused ? 'on' : 'off'); labels(); }));
 if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '100px' }); $$('main > section').forEach(s => io.observe(s)); }
 
 /* Section entrances: blocks slide up as they come into view. They are never hidden, so nothing is blank if this does not run */
-const calm = () => !moving.matches || html.matches('.still, .calm');
+const calm = () => !moving.matches || html.matches('.calm');
 if ('IntersectionObserver' in window) {
   const groups = '.section h2, .finder h2, .numbers h2, .quote h2, .course, .cat, .steps li, .cls, .why__text h3, .why__text h3 + p, .logos li, .photo, .founder__art, .founder__text p, .ins, .qform';
   const io = new IntersectionObserver(es => {
