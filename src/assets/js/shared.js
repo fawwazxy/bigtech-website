@@ -1,11 +1,11 @@
 // Shared by the build script and the browser: schedule reading, search and row markup.
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const arrow = '<svg class="i i--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
-const small = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+export const small = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 export const closeIcon = small('M5 5l14 14M19 5L5 19');
 export const addButton = x => `<button class="add" type="button" aria-pressed="false" data-add="${x.slug}" data-title="${esc(x.title)}" title="Add to your training list">${small('M12 4v16M4 12h16')}${small('M4 12l6 6L20 6')}<span class="vh">Add ${esc(x.title)} to your training list</span></button>`;
-const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /* ---------- Schedule ---------- */
 // Accepts 2027-01-18 or 18/01/2027, and the serial number Excel sometimes saves instead (46040).
@@ -33,7 +33,7 @@ export function parseSchedule(csv, onError = () => {}) {
     const r = Object.fromEntries(cells(l).map((c, k) => [keys[k], c])), start = parseDate(r.start_date), end = r.end_date ? parseDate(r.end_date) : start;
     if (!r.course) return onError(`Row ${i + 2}: no course name`);
     if (!start || !end || end < start) return onError(`Row ${i + 2} (${r.course}): check the dates "${r.start_date}" and "${r.end_date}"`);
-    good.push({ start, end, course: r.course, venue: r.venue, status: r.status, sample: /sample/i.test(r.note) });
+    good.push({ row: i, start, end, course: r.course, venue: r.venue, status: r.status, topic: r.topic, days: +r.days || Math.round((end - start) / 864e5) + 1, tag: /sample/i.test(r.note) ? 'SAMPLE' : /confirm/i.test(r.note) ? 'CONFIRM' : '' });
   });
   return good.sort((a, b) => a.start - b.start);
 }
@@ -44,9 +44,29 @@ export function formatRange(a, b) {
   if (a.getFullYear() !== b.getFullYear()) return `${one(a)} – ${one(b)}`;
   return a.getMonth() === b.getMonth() ? `${a.getDate()}–${one(b)}` : `${a.getDate()} ${MONTHS[a.getMonth()]} – ${one(b)}`;
 }
+// The class file sent to browsers. One line per course: topic, days, title, then its classes as 270104+1 (start date, days after it), with ~tag~status~venue only when there is one
+export const packClasses = (rows, topics) => {
+  const by = new Map(); rows.forEach(r => { if (!by.has(r.course)) by.set(r.course, []); by.get(r.course).push(r); });
+  return `${topics.map(t => `${t.id}=${t.name}${t.home ? '*' : ''}`).join(';')}\n` + [...by].map(([t, rs]) => [rs[0].topic, rs[0].days, t, rs.map(r => { const n = Math.round((r.end - r.start) / 864e5), x = [r.tag, r.status, r.venue].join('~').replace(/~+$/, ''); return iso(r.start).slice(2).replace(/-/g, '') + (n ? '+' + n : '') + (x ? '~' + x : ''); }).join(';')].join('\t')).join('\n');
+};
+export const readClasses = (text, now) => {
+  const [head, ...lines] = text.split('\n'), topics = Object.fromEntries(head.split(';').map(t => { const [id, n] = t.split('='); return [id, { name: n.replace('*', ''), home: n.endsWith('*') }]; })), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return lines.map(l => {
+    const [topic, days, title, codes] = l.split('\t'), topicName = topics[topic].name;
+    const classes = codes.split(';').map(c => { const [d, tag = '', status = '', venue = ''] = c.split('~'), [s, n = 0] = d.split('+'), y = 2000 + +s.slice(0, 2), m = s.slice(2, 4) - 1, k = +s.slice(4, 6); return { start: new Date(y, m, k), end: new Date(y, m, k + +n), tag, status, venue }; }).filter(x => x.start >= today).sort((a, b) => a.start - b.start);
+    return { title, topic, topicName, home: topics[topic].home, days: +days, classes };
+  }).filter(c => c.classes.length);
+};
+const CERT = /CompTIA|Cisco CC|ISC2|Certified|EC-Council|^(AZ|AI|DP|PL)-\d|Microsoft SC-|AWS (Cloud Prac|Sol|Dev|Sys)|Google Cloud (Dig|Ass|Prof)|LPIC|ITIL|PMP|CAPM|PRINCE2|Scrum Master Prep|Lead (Impl|Aud)/;
+// Home page: the next class in each main topic, taking certification and AI courses first
+export const homeClasses = list => {
+  const best = {}; list.filter(c => c.home).forEach(c => { const x = c.classes.find(k => !k.tag) || c.classes[0], r = (CERT.test(c.title) || /\bAI\b/.test(c.title) ? 0 : 1) * 1e14 + +x.start; if (!best[c.topic] || r < best[c.topic].r) best[c.topic] = { r, ...x, course: c.title, topicName: c.topicName }; });
+  return Object.values(best).sort((a, b) => a.start - b.start);
+};
+export const courseSearch = list => makeSearch(list.map(c => Object.assign(c, { category: c.topic, subcategory: c.topicName, alternativeNames: CERT.test(c.title) ? ['certification certificate exam'] : [] })), Object.fromEntries(list.map(c => [c.topic, c.topicName])));
 export const classRow = (x, sub = '') => {
   const f = formatRange(x.start, x.end), c = esc(x.course);
-  return `<li class="cls"><p class="cls__date"><span class="cls__d">${String(x.start.getDate()).padStart(2, '0')}</span><span>${MONTHS[x.start.getMonth()]} ${x.start.getFullYear()}</span></p><div class="cls__main"><h3>${c}</h3><p>${[sub, x.venue, x.status].filter(Boolean).map(esc).join(' · ')}</p></div><p class="cls__range">${f}${x.sample ? ' <span class="tbc">[SAMPLE]</span>' : ''}<span class="cls__days" data-start="${iso(x.start)}"></span></p><a class="link" href="#quote" data-enquire="${c}" data-date="${f}">Enquire${arrow}<span class="vh"> about ${c}, ${f}</span></a><button class="add add--cal" type="button" data-ics="${c}" data-from="${iso(x.start)}" data-to="${iso(x.end)}"${x.sample ? ' data-sample="1"' : ''} title="Save the date to your calendar">${small('M4 6h16v14H4zM4 11h16M8 3v5M16 3v5')}<span class="vh">Save ${c}, ${f}, to your calendar</span></button></li>`;
+  return `<li class="cls"><p class="cls__date"><span class="cls__d">${String(x.start.getDate()).padStart(2, '0')}</span><span>${MONTHS[x.start.getMonth()]} ${x.start.getFullYear()}</span></p><div class="cls__main"><h3>${c}</h3><p>${[sub, x.venue, x.status].filter(Boolean).map(esc).join(' · ')}</p></div><p class="cls__range">${f}${x.tag ? ` <span class="tbc">[${x.tag}]</span>` : ''}<span class="cls__days" data-start="${iso(x.start)}"></span></p><a class="link" href="#quote" data-enquire="${c}" data-date="${f}">Enquire${arrow}<span class="vh"> about ${c}, ${f}</span></a><button class="add add--cal" type="button" data-ics="${c}" data-from="${iso(x.start)}" data-to="${iso(x.end)}"${x.tag ? ` data-tag="${x.tag}"` : ''} title="Save the date to your calendar">${small('M4 6h16v14H4zM4 11h16M8 3v5M16 3v5')}<span class="vh">Save ${c}, ${f}, to your calendar</span></button></li>`;
 };
 
 /* ---------- Course rows and search ---------- */

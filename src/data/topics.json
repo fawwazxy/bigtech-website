@@ -1,0 +1,11 @@
+[
+  { "id": "office", "name": "Microsoft Office and productivity", "sheet": "MICROSOFT OFFICE & PRODUCTIVITY", "home": true },
+  { "id": "systems", "name": "IT infrastructure and system administration", "sheet": "IT INFRASTRUCTURE & SYSTEM ADMINISTRATION" },
+  { "id": "networking", "name": "Networking and infrastructure", "sheet": "NETWORKING & INFRASTRUCTURE", "home": true },
+  { "id": "cybersecurity", "name": "Cybersecurity", "sheet": "CYBERSECURITY", "home": true },
+  { "id": "cloud", "name": "Cloud, data and AI", "sheet": "CLOUD COMPUTING", "home": true },
+  { "id": "software", "name": "Software development, programming and AI", "sheet": "SOFTWARE DEVELOPMENT, PROGRAMMING & AI" },
+  { "id": "creative", "name": "Adobe and creative design", "sheet": "ADOBE & CREATIVE DESIGN" },
+  { "id": "projects", "name": "Project management and IT service management", "sheet": "PROJECT MANAGEMENT & IT SERVICE MANAGEMENT", "home": true },
+  { "id": "business", "name": "Soft skills, business and corporate development", "sheet": "SOFT SKILLS, BUSINESS & CORPORATE DEVELOPMENT" }
+]

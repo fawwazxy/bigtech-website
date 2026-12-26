@@ -1,0 +1,47 @@
+<section class="phead">
+  <div class="wrap phead__in">
+    <div>
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{home}}">Home</a></li><li aria-current="page">Public schedule</li></ol></nav>
+      <h1>Public training schedule</h1>
+      <p class="lead">Find a class by month, topic or keyword.</p>
+    </div>
+    {{headTiles}}
+  </div>
+</section>
+<section class="schedule" aria-label="Classes" data-schedule>
+  <div class="wrap">
+    <form class="sfilter" role="search" data-s-form>
+      <div class="f sfilter__q"><label for="s-q">Keyword</label><input id="s-q" type="search" autocomplete="off" spellcheck="false" placeholder="Course, skill or certification"></div>
+      <div class="f"><label for="s-month">Month</label><select id="s-month"><option value="">All months</option></select></div>
+      <div class="f"><label for="s-topic">Category</label><select id="s-topic"><option value="">All categories</option>{{topicOptions}}</select></div>
+      <div class="sfilter__try"><span>Try</span><button type="button" data-s-try="AI">AI</button><button type="button" data-s-try="Certification">Certification</button><button type="button" data-s-try="Excel">Excel</button><button type="button" data-s-try="Power BI">Power BI</button><button type="button" data-s-try="Cybersecurity">Cybersecurity</button><button type="button" data-s-try="Azure">Azure</button></div>
+    </form>
+    <div class="sbar">
+      <p class="finder__count" role="status" data-s-count>{{classTotal}} classes in {{publicTotal}} courses</p>
+      <button class="linkish" type="button" hidden data-s-clear>Clear filters</button>
+      <button class="linkish sbar__print" type="button" data-s-print>Print</button>
+    </div>
+    <p class="sbar__note">Choose a date to enquire. Venue, class times and fees: <span class="tbc">[TO BE SUPPLIED]</span></p>
+    <div data-s-out>{{scheduleFallback}}</div>
+    <p class="sch__more"><button class="btn btn--line" type="button" hidden data-s-more><span>Show more</span></button></p>
+  </div>
+</section>
+<section class="updates" aria-labelledby="upd-h">
+  <div class="wrap updates__in">
+    <div><h2 id="upd-h">Get schedule updates</h2><p>We’ll email you when we add or change public classes.</p></div>
+    <form class="updates__form" data-updates novalidate action="{{formEndpoint}}" method="post">
+      <div class="f"><label for="u-em">Work email</label><input id="u-em" name="email" type="email" autocomplete="email" required aria-describedby="u-st"></div>
+      <button class="btn" type="submit">Get updates</button>
+      <div class="f f--check"><input id="u-ok" name="consent" type="checkbox" value="yes" required aria-describedby="u-st"><label for="u-ok">I agree to receive schedule updates by email. Read our <a href="{{root}}privacy-policy/">privacy policy</a>.</label></div>
+      <div class="f f--trap" aria-hidden="true"><label for="u-web">Leave this empty</label><input id="u-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="updates__status" id="u-st" role="status" data-updates-status></p>
+    </form>
+  </div>
+</section>
+<dialog class="sheet sheet--form" aria-labelledby="enq-h" data-enq>
+  <div class="sheet__in">
+    <div class="sheet__top"><h2 id="enq-h">Enquire about a class</h2><button class="burger" type="button" data-sheet-close>{{iClose}}<span class="vh">Close enquiry</span></button></div>
+    <div class="enq__what"><p data-enq-what></p><button class="linkish" type="button" hidden data-enq-cal data-ics="">Add to calendar</button></div>
+    {{quoteForm}}
+  </div>
+</dialog>

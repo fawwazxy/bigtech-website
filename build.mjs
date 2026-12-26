@@ -1,6 +1,6 @@
 // Builds the static site from src/ into site/, and the design plan into design/. Run: node build.mjs   (no dependencies)
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { parseSchedule, upcoming, esc, arrow, classRow, courseRow } from './src/assets/js/shared.js';
+import { parseSchedule, esc, arrow, classRow, courseRow, packClasses, readClasses, homeClasses, MONTHS } from './src/assets/js/shared.js';
 import { tile, quad, liveQuad, live, marks, heroTiles, heroPhotos, delay, outline } from './src/lib/tiles.mjs';
 import { designPlan } from './src/lib/design-plan.mjs';
 const R = path.dirname(fileURLToPath(import.meta.url)), S = path.join(R, 'src'), O = path.join(R, 'site');
@@ -41,13 +41,22 @@ const catPanel = (root, c, big) => `<article class="cat${big ? ' cat--big' : ''}
 const defaults = ['microsoft-excel-level-1', 'generative-ai-for-business', 'the-new-manager', 'six-sigma-green-belt', 'outdoor-team-building', 'halal-quality-assurance'];
 const logos = ['CompTIA', 'Microsoft', 'Tabung Pembangunan Kemahiran', 'CESMED', 'Department of Skills Development', 'HEARTS', '1Malaysia GRIP'].map(n => `<li>[LOGO: ${n}]</li>`).join('');
 const numberTiles = `<div class="numbers__bg" aria-hidden="true">${[['quarter', 180], ['lens'], ['half'], ['ring', 90], ['disc'], ['quarter', 270], ['halves'], ['quarter'], ['lens', 90], ['ring'], ['half', 90], ['quarter', 90]].map(([s, r = 0], i) => `<svg ${live((i * 5 % 12) / 3, i % 2)} viewBox="-1 -1 122 122">${outline([[s, 0, 0, r]])}</svg>`).join('')}</div>`;
+// Public classes. src/data/schedule.csv is made from the Excel calendar by tools/import-calendar.py
+const topics = JSON.parse(read('data/topics.json')), schedule = parseSchedule(read('data/schedule.csv'), m => console.warn('schedule.csv: ' + m));
+schedule.filter(r => !topics.some(t => t.id === r.topic)).forEach(r => { throw Error(`schedule.csv: unknown topic "${r.topic}" for ${r.course}`); });
+const packed = packClasses(schedule.sort((a, b) => topics.findIndex(t => t.id === a.topic) - topics.findIndex(t => t.id === b.topic) || a.row - b.row), topics), publicCourses = readClasses(packed, new Date()), publicTotal = publicCourses.length, classTotal = publicCourses.reduce((n, c) => n + c.classes.length, 0);
+const shortDate = x => { const d = v => `${v.getDate()} ${MONTHS[v.getMonth()]}`; return +x.start === +x.end ? d(x.start) : x.start.getMonth() === x.end.getMonth() ? `${x.start.getDate()}–${d(x.end)}` : `${d(x.start)}–${d(x.end)}`; };
+// The whole schedule as plain text, for search engines and browsers without JavaScript. The page's script replaces it with the filterable table
+const scheduleFallback = topics.map(t => [t, publicCourses.filter(c => c.topic === t.id)]).filter(([, l]) => l.length).map(([t, l]) => `<h2 class="sch__month">${esc(t.name)}</h2><ul class="sfall">${l.map(c => `<li><h3>${esc(c.title)}</h3><p>${c.days} ${c.days === 1 ? 'day' : 'days'}. ${[...new Set(c.classes.map(x => x.start.getFullYear()))].map(y => `${y}: ${c.classes.filter(x => x.start.getFullYear() === y).map(shortDate).join(', ')}`).join('. ')}</p></li>`).join('')}</ul>`).join('');
+const nextClasses = homeClasses(publicCourses);
 // [label, number, text after it, where counting starts, still to confirm]. The course total comes from the catalogue itself
-const figures = [['Year established', 2011, '', 1990], ['Programmes to choose from', courses.length, ''], ['Clients', 1000, '+', 0, 1], ['Trainers in our network', 1000, '+', 0, 1]].map(([l, n, after, from = 0, tbc]) => {
+const figures = [['Year established', 2011, '', 1990], ['Courses on our public schedule', publicTotal, ''], ['Clients', 1000, '+', 0, 1], ['Trainers in our network', 1000, '+', 0, 1]].map(([l, n, after, from = 0, tbc]) => {
   const t = (l.startsWith('Year') ? n : n.toLocaleString('en-MY')) + after;
   return `<div><dt>${l}${tbc ? ' <span class="tbc">[CONFIRM]</span>' : ''}</dt><dd><span class="vh">${t}</span><span aria-hidden="true" data-count="${n}" data-from="${from}" data-after="${after}">${t}</span></dd></div>`;
 }).join('');
 const strip = (cls, ts) => `<div class="${cls}" aria-hidden="true">${ts.map((t, i) => tile(t, live((i * 3 % ts.length) * 4 / ts.length, i % 2))).join('')}</div>`;
 const quoteTiles = strip('quote__tiles', [['quarter', 'red', 'coral', 180], ['lens', 'deep', 'white', 0], ['half', 'red', 'deep', 0], ['ring', 'deep', 'coral', 90], ['halves', 'deep', 'coral', 0], ['quarter', 'red', 'white', 270], ['disc', 'deep', 'red', 0], ['lens', 'red', 'coral', 90]]);
+const headTiles = strip('phead__tiles', [['lens', 'red', 'coral', 0], ['half', 'ink', 'white', 0], ['quarter', 'coral', 'deep', 90], ['ring', 'mist', 'red', 180]]);
 const founderTiles = strip('founder__tiles', [['quarter', 'red', 'coral', 90], ['lens', 'ink', 'white', 0], ['disc', 'coral', 'ink', 0]]);
 // Moving line of course names. It is decoration: the same courses are in the finder, so screen readers skip it
 const ribbonNames = ['microsoft-excel-level-1', 'coaching-and-mentoring', 'six-sigma-green-belt', 'generative-ai-for-business', 'family-days', 'halal-quality-assurance', 'power-bi-essentials', 'negotiation-skills', 'value-stream-mapping', 'cybersecurity-awareness-and-best-practices', 'job-coach-for-pwd', 'project-management'];
@@ -58,17 +67,17 @@ const ribbon = `<div class="ribbon" aria-hidden="true"><div class="live ribbon__
 const stub = t => `<section class="section"><div class="wrap stub"><h1>${esc(t)}</h1><p class="lead">This page is built in the next stage, after the home page is approved.</p><p><a class="btn btn--line" href="{{home}}">Back to the home page</a></p></div></section>`;
 const pages = [
   { out: 'index.html', title: 'HRD Corp Claimable Training in Malaysia | Big Tech Sdn Bhd', desc: 'Customised IT, soft skills and quality management training for organisations across Malaysia. We help with the HRD Corp paperwork.', body: read('pages/en/index.html'), home: true },
-  ...[['training/', 'Training', 'Training'], ...categories.map(c => [`training/${c.id}/`, c.name, 'Training']), ['public-schedule/', 'Public training schedule', 'Schedule'], ['hrd-corp-claims/', 'HRD Corp claims', 'Claims'], ['about/', 'About', 'About'], ['gallery/', 'Gallery', 'About'], ['insights/', 'Insights', 'Insights'], ['contact/', 'Contact', 'Contact'], ['privacy-policy/', 'Privacy policy', '']]
+  { out: 'public-schedule/index.html', path: 'public-schedule/', name: 'Public schedule', nav: 'Schedule', title: 'Public Training Schedule | Big Tech Sdn Bhd', desc: 'Find upcoming public classes by month and topic, then enquire online.', body: read('pages/en/public-schedule.html') },
+  ...[['training/', 'Training', 'Training'], ...categories.map(c => [`training/${c.id}/`, c.name, 'Training']), ['hrd-corp-claims/', 'HRD Corp claims', 'Claims'], ['about/', 'About', 'About'], ['gallery/', 'Gallery', 'About'], ['insights/', 'Insights', 'Insights'], ['contact/', 'Contact', 'Contact'], ['privacy-policy/', 'Privacy policy', '']]
     .map(([p, t, nav]) => ({ out: p + 'index.html', title: `${t} | Big Tech Sdn Bhd`, body: stub(t), nav, stub: true })),
 ];
 const orgLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'EducationalOrganization', name: 'Big Tech Sdn Bhd', url: config.domain + '/', logo: config.domain + '/assets/img/logo-symbol.svg', slogan: 'Building. Intelligent. Generation.', foundingDate: '2011-02-01', founder: { '@type': 'Person', name: 'Haslina Hamidon' }, email: 'enquiry@bigtechmalaysia.com', telephone: '+60364114143', address: { '@type': 'PostalAddress', streetAddress: 'Unit 610, Block B, Pusat Dagangan Phileo Damansara 1, Jalan 16/11, Seksyen 16', postalCode: '46350', addressLocality: 'Petaling Jaya', addressRegion: 'Selangor', addressCountry: 'MY' } });
 
 // Files are overwritten in place. Nothing is deleted, so a page or photo removed from src/ has to be removed from site/ by hand.
 fs.cpSync(path.join(S, 'assets'), path.join(O, 'assets'), { recursive: true, filter: f => !f.endsWith('.js') });
-fs.mkdirSync(path.join(O, 'data'), { recursive: true }); fs.copyFileSync(path.join(S, 'data/schedule.csv'), path.join(O, 'data/schedule.csv'));
 // One plain script, so the pages also work when opened directly as files
 fs.mkdirSync(path.join(O, 'assets/js'), { recursive: true });
-fs.writeFileSync(path.join(O, 'assets/js/site.js'), `(() => {\n${read('assets/js/shared.js').replace(/^export /gm, '')}\n${read('assets/js/site.js').replace(/^import .*\n/gm, '')}\n${read('assets/js/tools.js')}\n})();\n`);
+fs.writeFileSync(path.join(O, 'assets/js/site.js'), `(() => {\n${read('assets/js/shared.js').replace(/^export /gm, '')}\n${read('assets/js/site.js').replace(/^import .*\n/gm, '')}\n${read('assets/js/tools.js')}\n${read('assets/js/schedule.js')}\n})();\n`);
 
 // The course list for quick search on pages that do not already carry it
 const courseData = courses.map(({ status, ...c }) => c);
@@ -76,9 +85,7 @@ fs.writeFileSync(path.join(O, 'assets/js/course-data.js'), `window.bigTechData =
 // Pages that quick search can find: [address, name, line underneath, extra words people may type]
 const searchPages = [['public-schedule/', 'Public schedule', 'Find a class by month, topic or keyword', 'dates calendar classes'], ['hrd-corp-claims/', 'HRD Corp claims', 'How claims work, step by step', 'hrdf levy grant claimable'], ['about/', 'About', 'Who we are', 'company founder haslina profile'], ['contact/', 'Contact', 'Phone, email and address', 'location map whatsapp office'], ['insights/', 'Insights', 'Ideas for developing your people', 'articles blog'], ...categories.map(c => [`training/${c.id}/`, c.name, c.line, 'training category'])];
 
-const next5 = upcoming(parseSchedule(read('data/schedule.csv'), m => console.warn('schedule.csv: ' + m)), new Date(), 5);
-const subOf = Object.fromEntries(courses.map(c => [c.title, c.subcategory]));
-next5.filter(x => !subOf[x.course]).forEach(x => console.warn(`schedule.csv: "${x.course}" is not in the course list`));
+fs.writeFileSync(path.join(O, 'assets/js/classes.js'), `window.bigTechClasses = ${JSON.stringify(packed)};\n`);
 
 for (const p of pages) {
   const root = '../'.repeat(p.out.split('/').length - 1), home = p.home ? '' : root + 'index.html';
@@ -91,7 +98,8 @@ for (const p of pages) {
     footerCats: categories.map(c => `<li><a href="${catLink(root, c)}">${esc(c.name)}</a></li>`).join(''),
     finderChips: categories.map(c => `<label class="chip"><input type="radio" name="category" value="${c.id}"><span>${esc(c.short)}</span></label>`).join(''),
     courseTotal: courses.length, finderDefault: defaults.map(s => courseRow(root, need(s))).join(''),
-    categories: categories.map((c, i) => catPanel(root, c, !i)).join(''), classes: next5.map(x => classRow(x, subOf[x.course])).join('') || '<li class="cls--none">New dates are being finalised. <a href="#quote">Tell us which course you need</a> and we’ll contact you.</li>', sampleHidden: next5.some(x => x.sample) ? '' : ' hidden',
+    categories: categories.map((c, i) => catPanel(root, c, !i)).join(''), classes: nextClasses.map(x => classRow(x, x.topicName)).join('') || '<li class="cls--none">New dates are being finalised. <a href="#quote">Tell us which course you need</a> and we’ll contact you.</li>',
+    quoteForm: read('partials/quote-form.html'), pageName: p.name || 'Home', headTiles, scheduleFallback, classTotal: classTotal.toLocaleString('en-MY'), publicTotal, topicOptions: topics.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join(''),
     photoWhy: picture(root, 'why', [480, 800, 1280], 1280, 902, 'Five participants working through an exercise together at a round table', '(min-width:1024px) 45vw, 100vw'),
     photoInsight: picture(root, 'insight-data', [480, 800, 1200], 1200, 900, 'A trainer pointing at a spreadsheet on a projector screen', '(min-width:1024px) 60vw, 100vw'),
   };
@@ -103,12 +111,12 @@ for (const p of pages) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(p.title)}</title>
 ${p.stub || config.draft ? '<meta name="robots" content="noindex, nofollow">\n' : ''}${p.stub ? '' : `<meta name="description" content="${esc(p.desc)}">
-<link rel="canonical" href="${config.domain}/">
+<link rel="canonical" href="${config.domain}/${p.path || ''}">
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.desc)}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="${config.domain}/">
-<script type="application/ld+json">${orgLd}</script>`}
+<meta property="og:url" content="${config.domain}/${p.path || ''}">
+<script type="application/ld+json">${p.path ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: config.domain + '/' }, { '@type': 'ListItem', position: 2, name: p.name, item: `${config.domain}/${p.path}` }] }) : orgLd}</script>`}
 <link rel="icon" href="${root}assets/img/logo-symbol.svg" type="image/svg+xml">
 <link rel="preload" href="${root}assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -130,4 +138,4 @@ ${p.home ? `<script type="application/json" id="course-data">${JSON.stringify({ 
 }
 fs.mkdirSync(path.join(R, 'design'), { recursive: true });
 fs.writeFileSync(path.join(R, 'design/design-plan.html'), designPlan({ categories, heroGrid: heroGrid('../site/'), arrow }));
-console.log(`Built ${pages.length} pages, ${courses.length} courses, ${next5.length} upcoming classes.`);
+console.log(`Built ${pages.length} pages, ${courses.length} courses, ${classTotal} classes in ${publicTotal} public courses.`);

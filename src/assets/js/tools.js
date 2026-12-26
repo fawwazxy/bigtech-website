@@ -67,14 +67,15 @@ const draw = () => {
   const text = qi.value.trim();
   if (!text) { out.innerHTML = pagesHtml; said.textContent = ''; return; }
   const words = text.toLowerCase().split(/\s+/), pages = pageRows.filter(p => words.every(w => p.k.split(' ').some(k => k.startsWith(w)))).slice(0, 4);
-  const { hits, close } = find ? find(text, '') : { hits: [], close: false }, n = hits.length;
+  const dates = classHits(text), { hits, close } = find ? find(text, '') : { hits: [], close: false }, n = hits.length;
   const rows = hits.slice(0, 7).map(x => `<li class="qs__row"><a href="${siteRoot}training/${x.category}/#${x.slug}"><strong>${markWords(x.title, text)}</strong><span>${esc(x.subcategory)}</span></a>${addButton(x)}</li>`).join('');
   out.innerHTML = (pages.length ? `<h3>Pages</h3><ul>${pages.map(p => p.html).join('')}</ul>` : '') + (n ? `<h3>${close ? 'Closest programmes' : 'Programmes'}</h3><ul>${rows}</ul>` : '')
     + (n > 7 ? `<p><a class="link" href="${siteRoot}training/?${new URLSearchParams({ q: text })}">See all ${n} results${arrow}</a></p>` : '')
-    + (n || !find ? '' : `<p class="qs__none">We couldn’t find that course, but we may be able to build it for you. <a href="${homeUrl}#quote" data-enquire="${esc(text)}">Tell us what you need.</a></p>`);
+    + dates
+    + (n || dates || !find ? '' : `<p class="qs__none">We couldn’t find that course, but we may be able to build it for you. <a href="${homeUrl}#quote" data-enquire="${esc(text)}">Tell us what you need.</a></p>`);
   said.textContent = find ? `${n} ${n === 1 ? 'programme' : 'programmes'}` : ''; paint();
 };
-const openSearch = () => { if (qs.open) return qi.select(); if (menu.open) menu.close(); if (sheet.open) sheet.close(); setMega(false); loadData(); qs.showModal(); qi.focus(); qi.select(); };
+const openSearch = () => { if (qs.open) return qi.select(); if (menu.open) menu.close(); if (sheet.open) sheet.close(); setMega(false); loadData(); loadClassSearch(); qs.showModal(); qi.focus(); qi.select(); };
 $$('[data-qs-open]').forEach(b => b.addEventListener('click', openSearch));
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); } });
 qi.addEventListener('input', draw);
@@ -92,8 +93,8 @@ const days = () => { const n = new Date(), t = Date.UTC(n.getFullYear(), n.getMo
 document.addEventListener('rows', days); days();
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ics]'); if (!b) return;
-  const { ics: name, from, to, sample } = b.dataset, day = (s, plus = 0) => { const [y, m, d] = s.split('-'); return new Date(Date.UTC(y, m - 1, +d + plus)).toISOString().slice(0, 10).replace(/-/g, ''); }, safe = s => s.replace(/[\\;,]/g, '\\$&');
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Big Tech Sdn Bhd//Website//EN', 'BEGIN:VEVENT', `UID:${from}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}@bigtechmalaysia.com`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${day(from)}`, `DTEND;VALUE=DATE:${day(to, 1)}`, `SUMMARY:${safe((sample ? '[SAMPLE DATE] ' : '') + name)}`, 'DESCRIPTION:Big Tech Sdn Bhd public class. Not a booking.', 'END:VEVENT', 'END:VCALENDAR'];
+  const { ics: name, from, to, tag } = b.dataset, day = (s, plus = 0) => { const [y, m, d] = s.split('-'); return new Date(Date.UTC(y, m - 1, +d + plus)).toISOString().slice(0, 10).replace(/-/g, ''); }, safe = s => s.replace(/[\\;,]/g, '\\$&');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Big Tech Sdn Bhd//Website//EN', 'BEGIN:VEVENT', `UID:${from}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}@bigtechmalaysia.com`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${day(from)}`, `DTEND;VALUE=DATE:${day(to, 1)}`, `SUMMARY:${safe((tag ? `[${tag}] ` : '') + name)}`, 'DESCRIPTION:Big Tech Sdn Bhd public class. Not a booking.', 'END:VEVENT', 'END:VCALENDAR'];
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar' })); a.download = `${name.replace(/[^\w+ -]/g, '')}.ics`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
 

@@ -1,0 +1,14 @@
+<form class="qform" data-quote novalidate action="{{formEndpoint}}" method="post">
+  <div class="qform__sum f--wide" tabindex="-1" hidden data-form-summary></div>
+  <div class="f"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required data-msg="Enter your name"></div>
+  <div class="f"><label for="f-co">Company</label><input id="f-co" name="company" autocomplete="organization" required data-msg="Enter your company name"></div>
+  <div class="f"><label for="f-em">Work email</label><input id="f-em" name="email" type="email" autocomplete="email" required data-msg="Enter an email address, such as name@company.com"></div>
+  <div class="f"><label for="f-ph">Phone</label><input id="f-ph" name="phone" type="tel" autocomplete="tel" required pattern="[0-9+()\-\s]{8,}" data-msg="Enter a phone number with at least 8 digits"></div>
+  <div class="f f--wide"><label for="f-need">What would you like to improve?</label><textarea id="f-need" name="need" rows="4" required data-msg="Tell us the course, topic or skill you need" aria-describedby="need-hint"></textarea><p class="f__hint" id="need-hint">For example, a course name, the number of people and a preferred month.</p></div>
+  <div class="f f--trap" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" name="website" tabindex="-1" autocomplete="off"></div>
+  <input type="hidden" name="source_page" value="{{pageName}}"><input type="hidden" name="course"><input type="hidden" name="class_date">
+  <div class="f f--wide f--check"><input id="f-ok" name="consent" type="checkbox" value="yes" required data-msg="Tick this box so we can reply to you"><label for="f-ok">I agree that Big Tech Sdn Bhd may use my details to respond to this enquiry. Read our <a href="{{root}}privacy-policy/">privacy policy</a>.</label></div>
+  <div class="f f--wide f--check"><input id="f-news" name="marketing" type="checkbox" value="yes"><label for="f-news">Send me schedule updates and training news. (Optional)</label></div>
+  <div class="f--wide"><button class="btn" type="submit" data-send>Request a quotation{{arrow}}</button></div>
+  <div class="f--wide qform__status" role="status" data-form-status></div>
+</form>

@@ -1,4 +1,4 @@
-import { parseSchedule, upcoming, formatRange, esc, arrow, classRow, courseRow, makeSearch, addButton, closeIcon } from './shared.js';
+import { parseSchedule, upcoming, formatRange, esc, arrow, classRow, courseRow, makeSearch, addButton, closeIcon, small, iso, MONTHS, LONG_MONTHS, readClasses, homeClasses, courseSearch } from './shared.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 /* Header, Training menu, mobile menu */
@@ -82,23 +82,12 @@ if (finder) {
     list.innerHTML = hits.slice(0, LIMIT).map(x => courseRow(root, x)).join('');
     if (!n) { count.innerHTML = `We couldn’t find that course, but we may be able to build it for you. <a href="#quote" data-enquire="${esc(text)}">Tell us what you need.</a>`; more.innerHTML = ''; return; }
     count.textContent = `${close ? 'No exact match. Closest: ' : ''}${n} ${n > 1 ? 'programmes' : 'programme'}${where}${n > LIMIT ? `, showing the first ${LIMIT}` : ''}`.replace(/&amp;/g, '&');
-    more.innerHTML = n > LIMIT ? `<a class="link" href="${root}training/?${new URLSearchParams({ q: text, category: cat })}">See all ${n} results${arrow}</a>` : '';
+    more.innerHTML = (n > LIMIT ? `<a class="link" href="${root}training/?${new URLSearchParams({ q: text, category: cat })}">See all ${n} results${arrow}</a>` : '') + (text ? `<a class="link" href="${root}public-schedule/?${new URLSearchParams({ q: text })}">Class dates for “${esc(text)}”${arrow}</a>` : '');
   };
   input.addEventListener('input', run); $$('input[name=category]', finder).forEach(r => r.addEventListener('change', run)); // not the text field: redrawing as it loses focus would swallow a click on a result
   $('.finder__form').addEventListener('submit', e => { e.preventDefault(); run(); });
   $('[data-finder-go]').hidden = true; // results are instant, so the button is only needed without JavaScript
 }
-// Read the schedule file again in the browser, so staff only have to replace one file
-if (cls && location.protocol !== 'file:') {
-  fetch(cls.dataset.src, { cache: 'no-cache' }).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
-    const all = upcoming(parseSchedule(t, m => console.warn('schedule.csv: ' + m)), new Date(), Infinity), rows = all.slice(0, 5), by = Object.fromEntries(data.courses.map(c => [c.title, c]));
-    all.filter(x => !x.sample).forEach(x => { if (by[x.course]) by[x.course].next ??= formatRange(x.start, x.end); }); // real dates also show in the course finder
-    $('[data-sample-note]').hidden = !rows.some(r => r.sample);
-    cls.innerHTML = rows.map(x => classRow(x, by[x.course]?.subcategory)).join('') || '<li class="cls--none">New dates are being finalised. <a href="#quote" data-enquire="">Tell us which course you need</a> and we’ll contact you.</li>';
-    document.dispatchEvent(new Event('rows'));
-  }).catch(() => {}); // keep the rows already in the page
-}
-
 /* Enquire links fill in the form */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-enquire]'), form = $('[data-quote]');
@@ -143,7 +132,7 @@ if (form) {
     }
     const btn = $('[data-send]', form), label = btn.innerHTML; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
     btn.innerHTML = '<svg class="busy" viewBox="0 0 120 120" aria-hidden="true"><path fill="#E8735A" d="M0 0h120v120H0z"/><path fill="#fff" d="M0 0h120A120 120 0 0 1 0 120z"/></svg>Sending';
-    try { const r = await fetch(url, { method: 'POST', body: d, headers: { Accept: 'application/json' } }); if (!r.ok) throw 0; location.href = 'thank-you/'; }
+    try { const r = await fetch(url, { method: 'POST', body: d, headers: { Accept: 'application/json' } }); if (!r.ok) throw 0; location.href = siteRoot + 'thank-you/'; }
     catch { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.innerHTML = label; status.innerHTML = '<p><strong>We could not send your request.</strong> Everything you typed is still here. Please try again, or email enquiry@bigtechmalaysia.com.</p>'; }
   });
 }
