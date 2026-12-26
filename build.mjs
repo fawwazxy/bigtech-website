@@ -66,7 +66,7 @@ const ribbon = `<div class="ribbon" aria-hidden="true"><div class="live ribbon__
 /* ---------- Pages ---------- */
 const stub = t => `<section class="section"><div class="wrap stub"><h1>${esc(t)}</h1><p class="lead">This page is built in the next stage, after the home page is approved.</p><p><a class="btn btn--line" href="{{home}}">Back to the home page</a></p></div></section>`;
 const pages = [
-  { out: 'index.html', title: 'HRD Corp Claimable Training in Malaysia | Big Tech Sdn Bhd', desc: 'Customised IT, soft skills and quality management training for organisations across Malaysia. We help with the HRD Corp paperwork.', body: read('pages/en/index.html'), home: true },
+  { out: 'index.html', title: 'HRD Corp Claimable Training in Malaysia | Big Tech Sdn Bhd', desc: 'IT, certification, AI, soft skills and quality management training across Malaysia. Join a public class or book customised training for your team.', body: read('pages/en/index.html'), home: true },
   { out: 'public-schedule/index.html', path: 'public-schedule/', name: 'Public schedule', nav: 'Schedule', title: 'Public Training Schedule | Big Tech Sdn Bhd', desc: 'Find upcoming public classes by month and topic, then enquire online.', body: read('pages/en/public-schedule.html') },
   ...[['training/', 'Training', 'Training'], ...categories.map(c => [`training/${c.id}/`, c.name, 'Training']), ['hrd-corp-claims/', 'HRD Corp claims', 'Claims'], ['about/', 'About', 'About'], ['gallery/', 'Gallery', 'About'], ['insights/', 'Insights', 'Insights'], ['contact/', 'Contact', 'Contact'], ['privacy-policy/', 'Privacy policy', '']]
     .map(([p, t, nav]) => ({ out: p + 'index.html', title: `${t} | Big Tech Sdn Bhd`, body: stub(t), nav, stub: true })),
@@ -83,7 +83,7 @@ fs.writeFileSync(path.join(O, 'assets/js/site.js'), `(() => {\n${read('assets/js
 const courseData = courses.map(({ status, ...c }) => c);
 fs.writeFileSync(path.join(O, 'assets/js/course-data.js'), `window.bigTechData = ${JSON.stringify({ cats, courses: courseData })};\n`);
 // Pages that quick search can find: [address, name, line underneath, extra words people may type]
-const searchPages = [['public-schedule/', 'Public schedule', 'Find a class by month, topic or keyword', 'dates calendar classes'], ['hrd-corp-claims/', 'HRD Corp claims', 'How claims work, step by step', 'hrdf levy grant claimable'], ['about/', 'About', 'Who we are', 'company founder haslina profile'], ['contact/', 'Contact', 'Phone, email and address', 'location map whatsapp office'], ['insights/', 'Insights', 'Ideas for developing your people', 'articles blog'], ...categories.map(c => [`training/${c.id}/`, c.name, c.line, 'training category'])];
+const searchPages = [['public-schedule/', 'Public schedule', 'Find a class by month, topic or keyword', 'dates calendar classes'], ['hrd-corp-claims/', 'HRD Corp claims', 'HRD Corp claimable training', 'hrdf levy grant claimable'], ['about/', 'About', 'Who we are', 'company founder haslina profile'], ['contact/', 'Contact', 'Phone, email and address', 'location map whatsapp office'], ['insights/', 'Insights', 'Ideas for developing your people', 'articles blog'], ...categories.map(c => [`training/${c.id}/`, c.name, c.line, 'training category'])];
 
 fs.writeFileSync(path.join(O, 'assets/js/classes.js'), `window.bigTechClasses = ${JSON.stringify(packed)};\n`);
 
