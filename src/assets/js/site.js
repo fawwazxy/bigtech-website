@@ -1,4 +1,4 @@
-import { parseSchedule, upcoming, formatRange, esc, arrow, classRow, courseRow, makeSearch } from './shared.js';
+import { parseSchedule, upcoming, formatRange, esc, arrow, classRow, courseRow, makeSearch, addButton, closeIcon } from './shared.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 /* Header, Training menu, mobile menu */
@@ -79,7 +79,8 @@ if (finder) {
   const { root, courses, cats } = data, search = makeSearch(courses, cats), LIMIT = 6;
   const input = $('#q'), list = $('[data-finder-results]'), count = $('[data-finder-count]'), more = $('[data-finder-more]');
   const first = [list.innerHTML, count.innerHTML, more.innerHTML];
-  const run = () => {
+  const run = () => { redraw(); document.dispatchEvent(new Event('rows')); };
+  const redraw = () => {
     const text = input.value.trim(), cat = $('input[name=category]:checked', finder).value;
     if (!text && !cat) { [list.innerHTML, count.innerHTML, more.innerHTML] = first; return; }
     const { hits, close } = search(text, cat), n = hits.length, where = cat ? ` in ${esc(cats[cat])}` : '';
@@ -99,6 +100,7 @@ if (cls && location.protocol !== 'file:') {
     all.filter(x => !x.sample).forEach(x => { if (by[x.course]) by[x.course].next ??= formatRange(x.start, x.end); }); // real dates also show in the course finder
     $('[data-sample-note]').hidden = !rows.some(r => r.sample);
     cls.innerHTML = rows.map(x => classRow(x, by[x.course]?.subcategory)).join('') || '<li class="cls--none">New dates are being finalised. <a href="#quote" data-enquire="">Tell us which course you need</a> and we’ll contact you.</li>';
+    document.dispatchEvent(new Event('rows'));
   }).catch(() => {}); // keep the rows already in the page
 }
 

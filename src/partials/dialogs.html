@@ -1,0 +1,28 @@
+<dialog class="qs" aria-labelledby="qs-h" data-qs data-root="{{root}}" data-home="{{home}}">
+  <div class="qs__in">
+    <h2 class="vh" id="qs-h">Search programmes and pages</h2>
+    <form class="qs__field" role="search">
+      {{iSearch}}<label class="vh" for="qs-q">Search programmes and pages</label>
+      <input id="qs-q" type="search" autocomplete="off" spellcheck="false" placeholder="Search programmes and pages" data-qs-input>
+      <button class="burger" type="button" data-sheet-close>{{iClose}}<span class="vh">Close search</span></button>
+    </form>
+    <p class="vh" role="status" data-qs-count></p>
+    <div class="qs__out" data-qs-out><h3>Pages</h3><ul>{{searchPages}}</ul></div>
+    <p class="qs__keys" aria-hidden="true"><kbd>Ctrl K</kbd> open <kbd>↑ ↓</kbd> move <kbd>Enter</kbd> go <kbd>Esc</kbd> close</p>
+  </div>
+</dialog>
+<dialog class="sheet" aria-labelledby="sheet-h" data-sheet>
+  <div class="sheet__in">
+    <div class="sheet__top"><h2 id="sheet-h">Your training list</h2><button class="burger" type="button" data-sheet-close>{{iClose}}<span class="vh">Close list</span></button></div>
+    <p data-list-empty hidden>Your list is empty. Use the plus button beside any programme to add it.</p>
+    <div class="sheet__full" data-list-full>
+      <p>Add the number of people if you know it, then send the whole list in one request.</p>
+      <ul class="picks" data-list-items></ul>
+      <a class="btn btn--block" href="{{home}}#quote" data-list-quote>Request a quotation{{arrow}}</a>
+      <button class="btn btn--line btn--block" type="button" data-list-copy>Copy list</button>
+      <p class="sheet__note" role="status" data-copy-status></p>
+      <p class="sheet__note">This list is saved on this device only. We see it when you send your request.</p>
+    </div>
+  </div>
+</dialog>
+<p class="vh" role="status" data-say></p>

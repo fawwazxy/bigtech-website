@@ -30,6 +30,10 @@
         <a class="nav__link" href="../insights/">Insights</a>
         <a class="nav__link" href="../contact/" aria-current="page">Contact</a>
       </nav>
+      <div class="tools">
+        <button class="tool" type="button" aria-haspopup="dialog" title="Search (Ctrl K)" data-qs-open><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.2 15.2L21 21"/></svg><span class="vh">Search</span></button>
+        <button class="tool" type="button" aria-haspopup="dialog" title="Your training list" data-list-open hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h2M3 12h2M3 18h2"/></svg><span class="vh">Your training list, </span><span class="tool__n" data-list-count>0</span></button>
+      </div>
       <a class="btn site-header__cta" href="../index.html#quote">Request a quotation</a>
       <button class="burger" type="button" aria-haspopup="dialog" data-menu-open><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>Menu</button>
     </div>
@@ -98,6 +102,35 @@
   <a href="tel:+60364114143"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v5h-2A14 14 0 0 1 4 6z"/></svg>Call</a>
   <a class="bar__cta" href="../index.html#quote">Get a quote</a>
 </nav>
+
+<dialog class="qs" aria-labelledby="qs-h" data-qs data-root="../" data-home="../index.html">
+  <div class="qs__in">
+    <h2 class="vh" id="qs-h">Search programmes and pages</h2>
+    <form class="qs__field" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.2 15.2L21 21"/></svg><label class="vh" for="qs-q">Search programmes and pages</label>
+      <input id="qs-q" type="search" autocomplete="off" spellcheck="false" placeholder="Search programmes and pages" data-qs-input>
+      <button class="burger" type="button" data-sheet-close><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg><span class="vh">Close search</span></button>
+    </form>
+    <p class="vh" role="status" data-qs-count></p>
+    <div class="qs__out" data-qs-out><h3>Pages</h3><ul><li class="qs__row" data-k="Public schedule dates calendar classes"><a href="../public-schedule/"><strong>Public schedule</strong><span>Find a class by month, topic or keyword</span></a></li><li class="qs__row" data-k="HRD Corp claims hrdf levy grant claimable"><a href="../hrd-corp-claims/"><strong>HRD Corp claims</strong><span>How claims work, step by step</span></a></li><li class="qs__row" data-k="About company founder haslina profile"><a href="../about/"><strong>About</strong><span>Who we are</span></a></li><li class="qs__row" data-k="Contact location map whatsapp office"><a href="../contact/"><strong>Contact</strong><span>Phone, email and address</span></a></li><li class="qs__row" data-k="Insights articles blog"><a href="../insights/"><strong>Insights</strong><span>Ideas for developing your people</span></a></li><li class="qs__row" data-k="IT and digital training category"><a href="../training/it-digital/"><strong>IT and digital</strong><span>From Microsoft 365 to cloud, cybersecurity and data.</span></a></li><li class="qs__row" data-k="Leadership and soft skills training category"><a href="../training/leadership-soft-skills/"><strong>Leadership and soft skills</strong><span>Communication, management and personal effectiveness.</span></a></li><li class="qs__row" data-k="Quality management training category"><a href="../training/quality-management/"><strong>Quality management</strong><span>ISO, Lean, Six Sigma and practical quality tools.</span></a></li><li class="qs__row" data-k="Team building and events training category"><a href="../training/team-building-events/"><strong>Team building and events</strong><span>Indoor, outdoor, family day and seminar programmes.</span></a></li><li class="qs__row" data-k="Industry and community training category"><a href="../training/industry-community/"><strong>Industry and community</strong><span>Retail, hospitality, halal, inclusion and entrepreneurship.</span></a></li></ul></div>
+    <p class="qs__keys" aria-hidden="true"><kbd>Ctrl K</kbd> open <kbd>↑ ↓</kbd> move <kbd>Enter</kbd> go <kbd>Esc</kbd> close</p>
+  </div>
+</dialog>
+<dialog class="sheet" aria-labelledby="sheet-h" data-sheet>
+  <div class="sheet__in">
+    <div class="sheet__top"><h2 id="sheet-h">Your training list</h2><button class="burger" type="button" data-sheet-close><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg><span class="vh">Close list</span></button></div>
+    <p data-list-empty hidden>Your list is empty. Use the plus button beside any programme to add it.</p>
+    <div class="sheet__full" data-list-full>
+      <p>Add the number of people if you know it, then send the whole list in one request.</p>
+      <ul class="picks" data-list-items></ul>
+      <a class="btn btn--block" href="../index.html#quote" data-list-quote>Request a quotation<svg class="i i--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      <button class="btn btn--line btn--block" type="button" data-list-copy>Copy list</button>
+      <p class="sheet__note" role="status" data-copy-status></p>
+      <p class="sheet__note">This list is saved on this device only. We see it when you send your request.</p>
+    </div>
+  </div>
+</dialog>
+<p class="vh" role="status" data-say></p>
 
 </body>
 </html>

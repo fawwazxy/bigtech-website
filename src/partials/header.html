@@ -14,6 +14,10 @@
         <a class="nav__link" href="{{root}}insights/"{{curInsights}}>Insights</a>
         <a class="nav__link" href="{{root}}contact/"{{curContact}}>Contact</a>
       </nav>
+      <div class="tools">
+        <button class="tool" type="button" aria-haspopup="dialog" title="Search (Ctrl K)" data-qs-open>{{iSearch}}<span class="vh">Search</span></button>
+        <button class="tool" type="button" aria-haspopup="dialog" title="Your training list" data-list-open hidden>{{iList}}<span class="vh">Your training list, </span><span class="tool__n" data-list-count>0</span></button>
+      </div>
       <a class="btn site-header__cta" href="{{home}}#quote">Request a quotation</a>
       <button class="burger" type="button" aria-haspopup="dialog" data-menu-open>{{iMenu}}Menu</button>
     </div>

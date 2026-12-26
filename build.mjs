@@ -23,6 +23,7 @@ const examples = c => c.examples.map(need);
 const icon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const icons = {
   iSearch: icon('M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.2 15.2L21 21'), iDown: icon('M6 9l6 6 6-6'), iMenu: icon('M3 7h18M3 12h18M3 17h18'), iClose: icon('M5 5l14 14M19 5L5 19'),
+  iList: icon('M9 6h12M9 12h12M9 18h12M3 6h2M3 12h2M3 18h2'),
   iPause: icon('M8 5v14M16 5v14'), iPlay: icon('M7 4l12 8-12 8z'), iPhone: icon('M4 4h5l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v5h-2A14 14 0 0 1 4 6z'), iChat: icon('M4 4h16v12h-9l-5 4v-4H4z'),
 };
 
@@ -67,7 +68,13 @@ fs.cpSync(path.join(S, 'assets'), path.join(O, 'assets'), { recursive: true, fil
 fs.mkdirSync(path.join(O, 'data'), { recursive: true }); fs.copyFileSync(path.join(S, 'data/schedule.csv'), path.join(O, 'data/schedule.csv'));
 // One plain script, so the pages also work when opened directly as files
 fs.mkdirSync(path.join(O, 'assets/js'), { recursive: true });
-fs.writeFileSync(path.join(O, 'assets/js/site.js'), `(() => {\n${read('assets/js/shared.js').replace(/^export /gm, '')}\n${read('assets/js/site.js').replace(/^import .*\n/gm, '')}\n})();\n`);
+fs.writeFileSync(path.join(O, 'assets/js/site.js'), `(() => {\n${read('assets/js/shared.js').replace(/^export /gm, '')}\n${read('assets/js/site.js').replace(/^import .*\n/gm, '')}\n${read('assets/js/tools.js')}\n})();\n`);
+
+// The course list for quick search on pages that do not already carry it
+const courseData = courses.map(({ status, ...c }) => c);
+fs.writeFileSync(path.join(O, 'assets/js/course-data.js'), `window.bigTechData = ${JSON.stringify({ cats, courses: courseData })};\n`);
+// Pages that quick search can find: [address, name, line underneath, extra words people may type]
+const searchPages = [['public-schedule/', 'Public schedule', 'Find a class by month, topic or keyword', 'dates calendar classes'], ['hrd-corp-claims/', 'HRD Corp claims', 'How claims work, step by step', 'hrdf levy grant claimable'], ['about/', 'About', 'Who we are', 'company founder haslina profile'], ['contact/', 'Contact', 'Phone, email and address', 'location map whatsapp office'], ['insights/', 'Insights', 'Ideas for developing your people', 'articles blog'], ...categories.map(c => [`training/${c.id}/`, c.name, c.line, 'training category'])];
 
 const next5 = upcoming(parseSchedule(read('data/schedule.csv'), m => console.warn('schedule.csv: ' + m)), new Date(), 5);
 const subOf = Object.fromEntries(courses.map(c => [c.title, c.subcategory]));
@@ -78,6 +85,7 @@ for (const p of pages) {
   const cur = Object.fromEntries(['Training', 'Schedule', 'Claims', 'About', 'Insights', 'Contact'].map(n => ['cur' + n, p.nav === n ? ' aria-current="page"' : '']));
   const v = {
     root, home, arrow, ...icons, ...cur, whatsapp: esc(wa('your training programmes')), formEndpoint: config.formEndpoint, year: new Date().getFullYear(), heroGrid: heroGrid(root), logos, figures, numberTiles, quoteTiles, founderTiles, ribbon,
+    searchPages: searchPages.map(([u, n, l, k]) => `<li class="qs__row" data-k="${esc(`${n} ${k}`)}"><a href="${root}${u}"><strong>${esc(n)}</strong><span>${esc(l)}</span></a></li>`).join(''),
     megaItems: categories.map(c => `<li><a class="mega__cat" href="${catLink(root, c)}">${quad(marks[c.id])}<strong>${esc(c.name)}</strong></a><p>${esc(c.line)}</p><ul>${examples(c).map(x => `<li><a href="${catLink(root, c)}#${x.slug}">${esc(x.title)}</a></li>`).join('')}</ul></li>`).join(''),
     mobileCats: categories.map(c => `<li><a href="${catLink(root, c)}">${quad(marks[c.id])}${esc(c.name)}</a></li>`).join(''),
     footerCats: categories.map(c => `<li><a href="${catLink(root, c)}">${esc(c.name)}</a></li>`).join(''),
@@ -114,7 +122,8 @@ ${fill(read('partials/header.html'))}
 ${fill(p.body)}
 </main>
 ${fill(read('partials/footer.html'))}
-${p.home ? `<script type="application/json" id="course-data">${JSON.stringify({ root, cats, courses: courses.map(({ status, ...c }) => c) }).replace(/</g, '\\u003c')}</script>\n` : ''}</body>
+${fill(read('partials/dialogs.html'))}
+${p.home ? `<script type="application/json" id="course-data">${JSON.stringify({ root, cats, courses: courseData }).replace(/</g, '\\u003c')}</script>\n` : ''}</body>
 </html>
 `;
   const f = path.join(O, p.out); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html);

@@ -2,6 +2,10 @@
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const arrow = '<svg class="i i--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+const small = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+export const closeIcon = small('M5 5l14 14M19 5L5 19');
+export const addButton = x => `<button class="add" type="button" aria-pressed="false" data-add="${x.slug}" data-title="${esc(x.title)}" title="Add to your training list">${small('M12 4v16M4 12h16')}${small('M4 12l6 6L20 6')}<span class="vh">Add ${esc(x.title)} to your training list</span></button>`;
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /* ---------- Schedule ---------- */
 // Accepts 2027-01-18 or 18/01/2027, and the serial number Excel sometimes saves instead (46040).
@@ -42,13 +46,13 @@ export function formatRange(a, b) {
 }
 export const classRow = (x, sub = '') => {
   const f = formatRange(x.start, x.end), c = esc(x.course);
-  return `<li class="cls"><p class="cls__date"><span class="cls__d">${String(x.start.getDate()).padStart(2, '0')}</span><span>${MONTHS[x.start.getMonth()]} ${x.start.getFullYear()}</span></p><div class="cls__main"><h3>${c}</h3><p>${[sub, x.venue, x.status].filter(Boolean).map(esc).join(' · ')}</p></div><p class="cls__range">${f}${x.sample ? ' <span class="tbc">[SAMPLE]</span>' : ''}</p><a class="link" href="#quote" data-enquire="${c}" data-date="${f}">Enquire${arrow}<span class="vh"> about ${c}, ${f}</span></a></li>`;
+  return `<li class="cls"><p class="cls__date"><span class="cls__d">${String(x.start.getDate()).padStart(2, '0')}</span><span>${MONTHS[x.start.getMonth()]} ${x.start.getFullYear()}</span></p><div class="cls__main"><h3>${c}</h3><p>${[sub, x.venue, x.status].filter(Boolean).map(esc).join(' · ')}</p></div><p class="cls__range">${f}${x.sample ? ' <span class="tbc">[SAMPLE]</span>' : ''}<span class="cls__days" data-start="${iso(x.start)}"></span></p><a class="link" href="#quote" data-enquire="${c}" data-date="${f}">Enquire${arrow}<span class="vh"> about ${c}, ${f}</span></a><button class="add add--cal" type="button" data-ics="${c}" data-from="${iso(x.start)}" data-to="${iso(x.end)}"${x.sample ? ' data-sample="1"' : ''} title="Save the date to your calendar">${small('M4 6h16v14H4zM4 11h16M8 3v5M16 3v5')}<span class="vh">Save ${c}, ${f}, to your calendar</span></button></li>`;
 };
 
 /* ---------- Course rows and search ---------- */
 export const courseRow = (root, x) => {
   const t = esc(x.title), facts = [x.duration, x.next && `Next class ${x.next}`].filter(Boolean).map(f => `<span>${esc(f)}</span>`).join('');
-  return `<li class="course"><a class="course__name" href="${root}training/${x.category}/#${x.slug}">${t}</a><p class="course__in"><span>${esc(x.subcategory)}</span>${facts}</p><a class="link" href="#quote" data-enquire="${t}">Enquire${arrow}<span class="vh"> about ${t}</span></a></li>`;
+  return `<li class="course"><a class="course__name" href="${root}training/${x.category}/#${x.slug}">${t}</a><p class="course__in"><span>${esc(x.subcategory)}</span>${facts}</p><a class="link" href="#quote" data-enquire="${t}">Enquire${arrow}<span class="vh"> about ${t}</span></a>${addButton(x)}</li>`;
 };
 const norm = s => s.toLowerCase().replace(/[^a-z0-9+#.& ]/g, ' ').replace(/\s+/g, ' ').trim();
 const near = (a, b) => { // number of typing slips between two words
