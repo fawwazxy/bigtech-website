@@ -130,7 +130,7 @@ if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es =
 /* Section entrances: blocks slide up as they come into view. They are never hidden, so nothing is blank if this does not run */
 const calm = () => !moving.matches || html.matches('.calm');
 if ('IntersectionObserver' in window) {
-  const groups = '.section h2, .finder h2, .numbers h2, .quote h2, .course, .cat, .steps li, .cls, .why__text h3, .why__text h3 + p, .logos li, .photo, .founder__art, .founder__text p, .ins, .qform';
+  const groups = '.section h2, .finder h2, .quote h2, .course, .cat, .steps li, .cls, .why__text h3, .why__text h3 + p, .logos li, .photo, .founder__art, .founder__text p, .ins, .qform';
   const io = new IntersectionObserver(es => {
     let i = 0;
     es.forEach(e => {
@@ -339,7 +339,7 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- Hero tiles answer the visitor: point at one and it turns, press anywhere and a wave runs through the grid ---------- */
-const grid = $('.hero .grid5');
+const hero = $('.hero'), grid = $('.sky');
 if (grid) {
   const tiles = $$('.t', grid), busy = new WeakSet();
   // The tile shrinks just enough at every angle to stay inside its own square
@@ -351,14 +351,14 @@ if (grid) {
     el.style.rotate = `${to}deg`;
   };
   tiles.forEach(el => el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') turn(el); }));
-  grid.addEventListener('click', e => {
-    if (e.target.closest('button')) return;
+  hero.addEventListener('click', e => {
+    if (e.target.closest('.hero__text, .points')) return;
     const g = grid.getBoundingClientRect(), u = tiles.find(t => t.offsetWidth).offsetWidth;
     tiles.forEach(t => turn(t, Math.hypot(t.offsetLeft + u / 2 - (e.clientX - g.left), t.offsetTop + u / 2 - (e.clientY - g.top)) / u * 90));
   });
 }
-/* The outline tile under the pointer lights up behind the figures */
-const nums = $('.numbers'), bg = $('.numbers__bg');
+/* The outline tile under the pointer lights up behind the trainer steps */
+const nums = $('.claim'), bg = $('.outline');
 if (nums) {
   const cellsIn = $$('svg', bg); let lit;
   const light = el => { if (el !== lit) { lit?.classList.remove('is-lit'); el?.classList.add('is-lit'); lit = el; } };
