@@ -191,13 +191,30 @@ summary { list-style: none; } summary::-webkit-details-marker { display: none; }
 @media (min-width: 1024px) { .cats__grid { grid-template-columns: repeat(6, 1fr); gap: var(--gap); } .cat, .cat:first-child { grid-column: span 2; } .cat:nth-child(-n+2) { grid-column: span 3; } .cat:first-child .cat__pic { aspect-ratio: 16 / 10; } .cat:nth-child(-n+2) h3 { font-size: var(--h3); } }
 
 /* ---------- Who we are ---------- */
-.who__in { display: grid; gap: 48px; } .who__line { margin-top: 12px; color: var(--deep); font: 600 var(--card)/1.4 var(--head); } .who .lead { margin-top: 16px; }
-.focus { display: grid; gap: 16px; margin-block: 32px 24px; } .focus li { padding-left: 20px; border-left: 3px solid var(--red); } .focus p { margin-top: 4px; }
-.film { margin: 0; justify-self: center; width: min(100%, 320px); } .film__in { position: relative; aspect-ratio: 352 / 624; overflow: hidden; background: var(--mist); } .film video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.film figcaption { margin-top: 12px; text-align: center; font: 500 var(--small)/1.5 var(--body); }
-.film__play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; border: 0; background: rgb(21 23 28 / .25); cursor: pointer; transition: background var(--fast); } .film__play:hover { background: rgb(21 23 28 / .1); } .film__play:focus-visible { outline: 3px solid var(--white); outline-offset: -8px; }
-.film__play svg { width: 72px; height: 72px; padding: 20px; border-radius: 50%; background: var(--red); fill: var(--white); transition: transform var(--fast); } .film__play:hover svg { transform: scale(1.08); }
-@media (min-width: 768px) { .who__in { grid-template-columns: 1fr 280px; align-items: center; } } @media (min-width: 1024px) { .who__in { grid-template-columns: 1fr 320px; gap: 96px; } .focus { gap: 24px; } }
+.who__in { display: grid; gap: 40px; } .who__line { margin-top: 12px; color: var(--deep); font: 600 var(--card)/1.4 var(--head); } .who .lead { margin-top: 16px; } .who__more { margin-top: 24px; }
+.focus { display: grid; gap: 24px; } .focus li { padding-left: 20px; border-left: 3px solid var(--red); } .focus p { margin-top: 4px; }
+@media (min-width: 1024px) { .who__in { grid-template-columns: 7fr 5fr; gap: 96px; align-items: center; } }
+
+/* ---------- Company video: the film in front, photos of real classes behind it, and three scenes to jump between ---------- */
+.film { overflow: hidden; background: var(--mist); } .film__in { display: grid; gap: 32px; } .film__text .lead { margin-top: 12px; }
+.film__scene { position: relative; display: grid; place-items: center; padding-block: 24px; } .film__scene::before { content: ""; position: absolute; inset: 0 14%; background: var(--red); }
+.film__pic { position: absolute; width: 56%; aspect-ratio: 4 / 3; overflow: hidden; box-shadow: var(--shadow); } .film__pic img { width: 100%; height: 100%; object-fit: cover; } .film__pic--a { left: calc(var(--side) * -.5); top: 12%; } .film__pic--b { right: calc(var(--side) * -.5); bottom: 12%; }
+.film__screen { position: relative; width: min(62%, 324px); aspect-ratio: 352 / 624; background: var(--white); border: 8px solid var(--white); box-shadow: 0 24px 56px rgb(21 23 28 / .28); } .film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.film__play { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; width: 100%; padding: 0 8px 20px; border: 0; background: none; cursor: pointer; } .film__play:focus-visible { outline: 3px solid var(--red); outline-offset: 8px; }
+.film__play span { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 20px 8px 16px; background: var(--red); color: var(--white); border-radius: 2px; font: 600 16px/1.2 var(--body); white-space: nowrap; transition: background var(--fast), transform var(--fast); } @media (max-width: 599px) { .film__play span { padding-inline: 12px 14px; font-size: 14px; } } .film__play:hover span { background: var(--deep); transform: translateY(-2px); } .film__play svg { width: 20px; height: 20px; fill: currentColor; }
+.film__chaps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.film__chaps button { position: relative; display: block; width: 100%; height: 100%; min-height: 56px; padding: 12px 0 0; border: 0; background: none; text-align: left; cursor: pointer; } .film__chaps strong { display: block; font: 600 var(--small)/1.35 var(--head); } .film__chaps button:hover strong, .film__chaps [aria-current] strong { color: var(--deep); } .film__chaps span { display: none; }
+.film__chaps button::before, .film__chaps i { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 3px; background: var(--line); } .film__chaps i { background: var(--red); transform: scaleX(var(--p, 0)); transform-origin: left; }
+@media (scripting: none) { .film__chaps { display: none; } }
+@media (min-width: 768px) { .film__scene { padding-block: 40px; } .film__chaps { gap: 24px; } .film__chaps strong { font-size: var(--card); } .film__chaps span { display: block; margin-top: 4px; } .film__screen { width: 324px; } .film__pic { width: 48%; } }
+@media (min-width: 1024px) {
+  .film__in { grid-template: auto 1fr / 4fr 7fr; gap: 40px 80px; } .film__text { align-self: end; } .film__scene { grid-area: 1 / 2 / 3; } .film__chaps { grid-template-columns: 1fr; gap: 16px; align-content: start; } .film__chaps button { padding: 16px 0 8px; } .film__pic { width: 50%; } .film__pic--a { left: 0; } .film__pic--b { right: 0; }
+}
+/* While scrolling in, the photos slide out from behind the film */
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+  .film__scene { view-timeline: --film; } .film__pic, .film__screen { animation: out-a linear both; animation-timeline: --film; animation-range: entry 30% cover 48%; } .film__pic--b { animation-name: out-b; } .film__screen { animation-name: grow; }
+} }
+@keyframes out-a { from { transform: translate(48%, 16%) scale(.86); } } @keyframes out-b { from { transform: translate(-48%, -16%) scale(.86); } } @keyframes grow { from { transform: scale(.88); } }
 
 /* ---------- Claim steps ---------- */
 .claim { position: relative; overflow: hidden; background: var(--red); color: var(--white); } .claim > .wrap { position: relative; } .claim :is(h2, h3) { color: var(--white); } .claim :focus-visible { outline-color: var(--white); }

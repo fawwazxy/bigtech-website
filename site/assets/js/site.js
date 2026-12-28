@@ -130,7 +130,7 @@ if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es =
 /* Section entrances: blocks slide up as they come into view. They are never hidden, so nothing is blank if this does not run */
 const calm = () => !moving.matches || html.matches('.calm');
 if ('IntersectionObserver' in window) {
-  const groups = '.section h2, .finder h2, .quote h2, .course, .cat, .focus li, .trainer, .film, .steps li, .cls, .why__text h3, .why__text h3 + p, .logos li, .photo, .founder__art, .founder__text p, .ins, .qform';
+  const groups = '.section h2, .finder h2, .quote h2, .course, .cat, .focus li, .trainer, .film__chaps li, .steps li, .cls, .why__text h3, .why__text h3 + p, .logos li, .photo, .founder__art, .founder__text p, .ins, .qform';
   const io = new IntersectionObserver(es => {
     let i = 0;
     es.forEach(e => {
@@ -338,13 +338,25 @@ document.addEventListener('click', e => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar' })); a.download = `${name.replace(/[^\w+ -]/g, '')}.ics`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
 
-/* ---------- Company video: one large play button, then the browser's own controls ---------- */
+/* ---------- Company video ----------
+   A short silent clip plays while the section is on screen. A press starts the full video with sound and the browser's own controls.
+   The three scenes work in both. Nothing plays by itself with reduced motion or a data saver on. */
 const film = $('[data-film]');
 if (film) {
-  const v = $('video', film), b = document.createElement('button');
-  b.type = 'button'; b.className = 'film__play'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span class="vh">Play the company video, with sound</span>';
-  v.controls = false; v.after(b);
-  b.addEventListener('click', () => { v.controls = true; b.remove(); v.focus(); v.play().catch(() => {}); });
+  const v = $('video', film), full = v.getAttribute('src'), chaps = $$('[data-at]', film), b = document.createElement('button'); let sound = false, seen = false;
+  const quiet = () => calm() || navigator.connection?.saveData;
+  const at = el => +(sound ? el.dataset.at : el.dataset.pre), end = i => i < 2 ? at(chaps[i + 1]) : sound ? 21.6 : 14;
+  const seek = t => { const go = () => { v.currentTime = t; }; v.readyState ? go() : v.addEventListener('loadedmetadata', go, { once: true }); };
+  const play = () => v.play().catch(() => {});
+  const start = t => { sound = true; v.loop = false; v.muted = false; v.src = full; v.controls = true; b.remove(); if (t) seek(t); play(); };
+  const preview = () => { if (v.src.endsWith(full.replace(/^[./]+/, ''))) { v.muted = v.loop = true; v.src = v.dataset.preview; } play(); };
+  b.type = 'button'; b.className = 'film__play'; b.innerHTML = '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Play with sound</span>';
+  v.controls = false; v.after(b); b.addEventListener('click', () => { start(); v.focus({ preventScroll: true }); });
+  chaps.forEach(el => el.addEventListener('click', () => { if (!sound && quiet()) return start(+el.dataset.at); if (!sound) preview(); seek(at(el)); play(); }));
+  const mark = () => chaps.forEach((el, i) => { const t = v.currentTime, on = t >= at(el) && t < end(i) && (sound || seen); el.toggleAttribute('aria-current', on); el.style.setProperty('--p', on ? (t - at(el)) / (end(i) - at(el)) : 0); });
+  const tick = () => { mark(); if (!v.paused) requestAnimationFrame(tick); };
+  v.addEventListener('playing', () => { seen = true; tick(); }); v.addEventListener('seeked', mark);
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { if (!e.isIntersecting) v.pause(); else if (!sound && !quiet()) preview(); }, { threshold: .4 }).observe(v);
 }
 
 /* ---------- Public classes: one data file, loaded only when a visitor needs it ---------- */

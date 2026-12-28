@@ -103,6 +103,7 @@ for (const p of pages) {
     courseTotal: courses.length, finderDefault: defaults.map(s => courseRow(root, need(s))).join(''),
     categories: categories.map(c => catPanel(root, c)).join(''), classes: nextClasses.map(x => classRow(x, x.topicName)).join('') || '<li class="cls--none">New dates are being finalised. <a href="#quote">Tell us which course you need</a> and we’ll contact you.</li>',
     quoteForm: read('partials/quote-form.html'), pageName: p.name || 'Home', headPhoto: picture(root, 'stage-soft', [540, 800, 1080], 1080, 675, '', '(min-width:768px) 60vw, 1px'), scheduleFallback, classTotal: classTotal.toLocaleString('en-MY'), publicTotal, topicOptions: topics.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join(''),
+    filmHall: picture(root, 'film-hall', [320, 480, 800], 800, 600, 'Groups working at round tables in a hotel ballroom', '(min-width:1024px) 380px, 60vw'), filmGame: picture(root, 'film-game', [320, 480, 800], 800, 600, 'Participants lined up for a team game', '(min-width:1024px) 380px, 60vw'),
     photoWhy: picture(root, 'why', [480, 800, 1280], 1280, 902, 'Five participants working through an exercise together at a round table', '(min-width:1024px) 45vw, 100vw'),
     photoInsight: picture(root, 'insight-data', [480, 800, 1200], 1200, 900, 'A trainer pointing at a spreadsheet on a projector screen', '(min-width:1024px) 60vw, 100vw'),
   };

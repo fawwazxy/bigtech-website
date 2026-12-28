@@ -29,7 +29,7 @@ if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es =
 /* Section entrances: blocks slide up as they come into view. They are never hidden, so nothing is blank if this does not run */
 const calm = () => !moving.matches || html.matches('.calm');
 if ('IntersectionObserver' in window) {
-  const groups = '.section h2, .finder h2, .quote h2, .course, .cat, .focus li, .trainer, .film, .steps li, .cls, .why__text h3, .why__text h3 + p, .logos li, .photo, .founder__art, .founder__text p, .ins, .qform';
+  const groups = '.section h2, .finder h2, .quote h2, .course, .cat, .focus li, .trainer, .film__chaps li, .steps li, .cls, .why__text h3, .why__text h3 + p, .logos li, .photo, .founder__art, .founder__text p, .ins, .qform';
   const io = new IntersectionObserver(es => {
     let i = 0;
     es.forEach(e => {
