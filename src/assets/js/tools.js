@@ -98,30 +98,11 @@ document.addEventListener('click', e => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar' })); a.download = `${name.replace(/[^\w+ -]/g, '')}.ics`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
 
-/* ---------- Hero tiles answer the visitor: point at one and it turns, press anywhere and a wave runs through the grid ---------- */
-const hero = $('.hero'), grid = $('.sky');
-if (grid) {
-  const tiles = $$('.t', grid), busy = new WeakSet();
-  // The tile shrinks just enough at every angle to stay inside its own square
-  const steps = [...Array(17).keys()].map(i => { const t = i / 16, a = 90 * t * t * (3 - 2 * t), r = a * Math.PI / 180; return [a, 1 / (Math.cos(r) + Math.sin(r))]; });
-  const turn = (el, wait = 0) => {
-    if (busy.has(el) || calm()) return; busy.add(el);
-    const at = +(el.dataset.turned || 0), to = at + 90; el.dataset.turned = to;
-    el.animate(steps.map(([a, s]) => ({ rotate: `${at + a}deg`, scale: s })), { duration: 700, delay: wait, fill: 'backwards' }).onfinish = () => { busy.delete(el); };
-    el.style.rotate = `${to}deg`;
-  };
-  tiles.forEach(el => el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') turn(el); }));
-  hero.addEventListener('click', e => {
-    if (e.target.closest('.hero__text, .points')) return;
-    const g = grid.getBoundingClientRect(), u = tiles.find(t => t.offsetWidth).offsetWidth;
-    tiles.forEach(t => turn(t, Math.hypot(t.offsetLeft + u / 2 - (e.clientX - g.left), t.offsetTop + u / 2 - (e.clientY - g.top)) / u * 90));
-  });
-}
-/* The outline tile under the pointer lights up behind the trainer steps */
-const nums = $('.claim'), bg = $('.outline');
-if (nums) {
-  const cellsIn = $$('svg', bg); let lit;
-  const light = el => { if (el !== lit) { lit?.classList.remove('is-lit'); el?.classList.add('is-lit'); lit = el; } };
-  nums.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = bg.getBoundingClientRect(), u = r.width / 4, x = Math.floor((e.clientX - r.left) / u), y = Math.floor((e.clientY - r.top) / u); light(x < 0 || x > 3 ? null : cellsIn[y * 4 + x]); });
-  nums.addEventListener('pointerleave', () => light(null));
+/* ---------- Company video: one large play button, then the browser's own controls ---------- */
+const film = $('[data-film]');
+if (film) {
+  const v = $('video', film), b = document.createElement('button');
+  b.type = 'button'; b.className = 'film__play'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span class="vh">Play the company video, with sound</span>';
+  v.controls = false; v.after(b);
+  b.addEventListener('click', () => { v.controls = true; b.remove(); v.focus(); v.play().catch(() => {}); });
 }

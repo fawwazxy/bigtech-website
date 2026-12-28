@@ -1,7 +1,7 @@
 // Builds the static site from src/ into site/, and the design plan into design/. Run: node build.mjs   (no dependencies)
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { parseSchedule, esc, arrow, classRow, courseRow, packClasses, readClasses, homeClasses, MONTHS } from './src/assets/js/shared.js';
-import { tile, quad, liveQuad, live, marks, heroTiles, heroPhotos, delay, outline } from './src/lib/tiles.mjs';
+import { tile, live, heroTiles, heroPhotos, delay } from './src/lib/tiles.mjs';
 import { designPlan } from './src/lib/design-plan.mjs';
 const R = path.dirname(fileURLToPath(import.meta.url)), S = path.join(R, 'src'), O = path.join(R, 'site');
 const read = f => fs.readFileSync(path.join(S, f), 'utf8');
@@ -23,6 +23,7 @@ const examples = c => c.examples.map(need);
 const icon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const icons = {
   iSearch: icon('M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.2 15.2L21 21'), iDown: icon('M6 9l6 6 6-6'), iTick: icon('M4 12l6 6L20 6'), iAward: icon('M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM8.5 14L7 21l5-2.5L17 21l-1.5-7'), iCalendar: icon('M4 6h16v14H4zM4 11h16M8 3v5M16 3v5'), iTarget: icon('M4 20l4.5-1L20 7.5 16.5 4 5 15.5zM14 6.5l3.5 3.5'), iPeople: icon('M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-4 2.5-6 6.5-6s6.5 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6M17.5 14.5c2.6.6 4 2.5 4 5.5'), iMenu: icon('M3 7h18M3 12h18M3 17h18'), iClose: icon('M5 5l14 14M19 5L5 19'),
+  iMail: icon('M3 5h18v14H3zM3 7l9 6 9-6'), iClock: icon('M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l4 2'), iPin: icon('M12 21c-4.5-5-7-8-7-11a7 7 0 0 1 14 0c0 3-2.5 6-7 11zM12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z'),
   iList: icon('M9 6h12M9 12h12M9 18h12M3 6h2M3 12h2M3 18h2'),
   iPhone: icon('M4 4h5l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v5h-2A14 14 0 0 1 4 6z'), iChat: icon('M4 4h16v12h-9l-5 4v-4H4z'),
 };
@@ -34,18 +35,16 @@ const place = (r, c, m, d, turn) => `--r:${r};--c:${c};${m ? `--mr:${m[0]};--mc:
 const heroGrid = root => heroTiles.map((x, i) => `<span class="t${x.m ? '' : ' t--wide'}" style="${place(x.r, x.c, x.m, delay(x.r, x.c), i % 2 ? 'b' : 'a')}">${tile(x.t, live(1.2 + [4, 0, 7, 2, 5, 8, 3, 6, 1][i] * .44, i % 2))}</span>`).join('')
   + heroPhotos.map((p, i) => `<span class="ph ph--${p.corner}${p.m ? '' : ' t--wide'}" style="${place(p.r, p.c, p.m, delay(p.r, p.c, 2), i % 2 ? 'b' : 'a')};--bg:var(--${p.bg})"><span class="ph__in"><span class="live drift" style="--l:${-7 * i}s">${picture(root, 'hero-' + p.n, [240, 400, 640], 640, 640, p.alt, '(min-width:1024px) 20vw, 50vw', p.m ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"')}</span></span></span>`).join('');
 
-// The opening scene: three photos of real workshops that fade into each other, and tiles stacked like a rising building
-const stage = root => [['long', 'A trainer walking beside participants at a long training table'], ['hall', ''], ['group', '']].map(([n, alt], i) => `<div class="stage stage--${i + 1} live"><div class="live drift" style="--l:${-6 * i}s">${picture(root, 'stage-' + n, [640, 960, 1280], 1280, 800, alt, '(min-width:1024px) 64vw, 100vw', i ? 'loading="lazy" decoding="async" fetchpriority="low"' : 'fetchpriority="high"')}</div></div>`).join('');
-const sky = [[3, 1, ['quarter', 'red', 'coral', 180]], [3, 2, ['half', 'coral', 'deep', 0]], [2, 2, ['lens', 'red', 'white', 0]], [3, 3, ['halves', 'deep', 'coral', 0]], [2, 3, ['disc', 'red', 'white', 0]], [1, 3, ['quarter', 'deep', 'red', 90]]]
-  .map(([r, c, t], i) => `<span class="t" style="${place(r, c, null, (i * .11).toFixed(2), i % 2 ? 'b' : 'a')}">${tile(t, live(1.2 + [0, 2, 4, 1, 3, 5][i] * .66, i % 2))}</span>`).join('');
+// The opening scene: IT training, soft skills and team building, fading into each other. All three are photos of real Big Tech classes
+const slides = [['it', [480, 720, 960], 'Participants working on laptops during an IT class'], ['soft', [540, 800, 1080], ''], ['team', [640, 960, 1280], '']];
+const stage = root => slides.map(([n, ws, alt], i) => `<div class="stage stage--${i + 1} live"><div class="live drift" style="--l:${-6 * i}s">${picture(root, 'stage-' + n, ws, ws[2], ws[2] * 5 / 8, alt, '(min-width:1024px) 64vw, 100vw', i ? 'loading="lazy" decoding="async" fetchpriority="low"' : 'fetchpriority="high"')}</div></div>`).join('');
 
 /* ---------- Categories ---------- */
 const catLink = (root, c) => `${root}training/${c.id}/`;
-const catPanel = (root, c, big) => `<article class="cat${big ? ' cat--big' : ''}">${big ? `<div class="photo photo--tr cat__pic">${picture(root, 'cat-it', [480, 800, 1080], 1080, 607, 'Participants working on laptops during an IT class', '(min-width:1024px) 50vw, 100vw')}</div>` : ''}
-  ${liveQuad(marks[c.id], categories.indexOf(c) * .4)}<h3>${esc(c.name)}</h3><p>${esc(c.line)}</p><p class="cat__eg">${examples(c).slice(0, big ? 4 : 2).map(x => esc(x.title)).join(', ')}</p><p class="cat__go"><a class="link" href="${catLink(root, c)}">View courses<span class="vh"> in ${esc(c.name)}</span>${arrow}</a></p></article>`;
+const catPanel = (root, c) => `<article class="cat"><div class="cat__pic">${picture(root, 'topic-' + c.photo, [480, 720, 960], 960, 600, c.alt, '(min-width:1024px) 40vw, (min-width:768px) 50vw, 100vw')}</div>
+  <div class="cat__text"><h3>${esc(c.name)}</h3><p>${esc(c.line)}</p><p class="cat__eg">${examples(c).slice(0, 3).map(x => esc(x.title)).join(', ')}</p><p class="cat__go"><a class="link" href="${catLink(root, c)}">View courses<span class="vh"> in ${esc(c.name)}</span>${arrow}</a></p></div></article>`;
 const defaults = ['microsoft-excel-level-1', 'generative-ai-for-business', 'the-new-manager', 'six-sigma-green-belt', 'outdoor-team-building', 'halal-quality-assurance'];
 const logos = ['CompTIA', 'Microsoft', 'Tabung Pembangunan Kemahiran', 'CESMED', 'Department of Skills Development', 'HEARTS', '1Malaysia GRIP'].map(n => `<li>[LOGO: ${n}]</li>`).join('');
-const outlineTiles = `<div class="outline" aria-hidden="true">${[['quarter', 180], ['lens'], ['half'], ['ring', 90], ['disc'], ['quarter', 270], ['halves'], ['quarter'], ['lens', 90], ['ring'], ['half', 90], ['quarter', 90]].map(([s, r = 0], i) => `<svg ${live((i * 5 % 12) / 3, i % 2)} viewBox="-1 -1 122 122">${outline([[s, 0, 0, r]])}</svg>`).join('')}</div>`;
 // Public classes. src/data/schedule.csv is made from the Excel calendar by tools/import-calendar.py
 const topics = JSON.parse(read('data/topics.json')), schedule = parseSchedule(read('data/schedule.csv'), m => console.warn('schedule.csv: ' + m));
 schedule.filter(r => !topics.some(t => t.id === r.topic)).forEach(r => { throw Error(`schedule.csv: unknown topic "${r.topic}" for ${r.course}`); });
@@ -59,14 +58,9 @@ const figures = [['Year established', 2011, '', 1990], ['Courses on our public s
   const t = (l.startsWith('Year') ? n : n.toLocaleString('en-MY')) + after;
   return `<div><dt>${l}${tbc ? ' <span class="tbc">[CONFIRM]</span>' : ''}</dt><dd><span class="vh">${t}</span><span aria-hidden="true" data-count="${n}" data-from="${from}" data-after="${after}">${t}</span></dd></div>`;
 }).join('');
-const strip = (cls, ts) => `<div class="${cls}" aria-hidden="true">${ts.map((t, i) => tile(t, live((i * 3 % ts.length) * 4 / ts.length, i % 2))).join('')}</div>`;
-const quoteTiles = strip('quote__tiles', [['quarter', 'red', 'coral', 180], ['lens', 'deep', 'white', 0], ['half', 'red', 'deep', 0], ['ring', 'deep', 'coral', 90], ['halves', 'deep', 'coral', 0], ['quarter', 'red', 'white', 270], ['disc', 'deep', 'red', 0], ['lens', 'red', 'coral', 90]]);
-const headTiles = strip('phead__tiles', [['quarter', 'red', 'coral', 180], ['half', 'coral', 'deep', 0], ['lens', 'red', 'white', 0], ['ring', 'deep', 'coral', 180]]);
-const founderTiles = strip('founder__tiles', [['quarter', 'red', 'coral', 90], ['lens', 'ink', 'white', 0], ['disc', 'coral', 'ink', 0]]);
 // Moving line of course names. It is decoration: the same courses are in the finder, so screen readers skip it
 const ribbonNames = ['microsoft-excel-level-1', 'coaching-and-mentoring', 'six-sigma-green-belt', 'generative-ai-for-business', 'family-days', 'halal-quality-assurance', 'power-bi-essentials', 'negotiation-skills', 'value-stream-mapping', 'cybersecurity-awareness-and-best-practices', 'job-coach-for-pwd', 'project-management'];
-const ribbonTiles = [['lens', 'red', 'coral'], ['quarter', 'ink', 'coral'], ['half', 'red', 'deep'], ['disc', 'ink', 'red']];
-const ribbon = `<div class="ribbon" aria-hidden="true"><div class="live ribbon__in">${[0, 1].map(() => ribbonNames.map((s, i) => `<span>${esc(need(s).title.replace(/ Level 1$/, ''))}</span>${tile(ribbonTiles[i % 4], live(i % 4))}`).join('')).join('')}</div></div>`;
+const ribbon = `<div class="ribbon" aria-hidden="true"><div class="live ribbon__in">${[0, 1].map(() => ribbonNames.map(s => `<span>${esc(need(s).title.replace(/ Level 1$/, ''))}</span>`).join('')).join('')}</div></div>`;
 
 /* ---------- Pages ---------- */
 const stub = t => `<section class="section"><div class="wrap stub"><h1>${esc(t)}</h1><p class="lead">This page is built in the next stage, after the home page is approved.</p><p><a class="btn btn--line" href="{{home}}">Back to the home page</a></p></div></section>`;
@@ -96,15 +90,15 @@ for (const p of pages) {
   const root = '../'.repeat(p.out.split('/').length - 1), home = p.home ? '' : root + 'index.html';
   const cur = Object.fromEntries(['Training', 'Schedule', 'Claims', 'About', 'Insights', 'Contact'].map(n => ['cur' + n, p.nav === n ? ' aria-current="page"' : '']));
   const v = {
-    root, home, arrow, ...icons, ...cur, whatsapp: esc(wa('your training programmes')), formEndpoint: config.formEndpoint, year: new Date().getFullYear(), heroGrid: heroGrid(root), logos, figures, outlineTiles, stage: stage(root), sky, quoteTiles, founderTiles, ribbon,
+    root, home, arrow, ...icons, ...cur, whatsapp: esc(wa('your training programmes')), formEndpoint: config.formEndpoint, year: new Date().getFullYear(), heroGrid: heroGrid(root), logos, figures, stage: stage(root), ribbon,
     searchPages: searchPages.map(([u, n, l, k]) => `<li class="qs__row" data-k="${esc(`${n} ${k}`)}"><a href="${root}${u}"><strong>${esc(n)}</strong><span>${esc(l)}</span></a></li>`).join(''),
-    megaItems: categories.map(c => `<li><a class="mega__cat" href="${catLink(root, c)}">${quad(marks[c.id])}<strong>${esc(c.name)}</strong></a><p>${esc(c.line)}</p><ul>${examples(c).map(x => `<li><a href="${catLink(root, c)}#${x.slug}">${esc(x.title)}</a></li>`).join('')}</ul></li>`).join(''),
-    mobileCats: categories.map(c => `<li><a href="${catLink(root, c)}">${quad(marks[c.id])}${esc(c.name)}</a></li>`).join(''),
+    megaItems: categories.map(c => `<li><a class="mega__cat" href="${catLink(root, c)}"><strong>${esc(c.name)}</strong></a><p>${esc(c.line)}</p><ul>${examples(c).map(x => `<li><a href="${catLink(root, c)}#${x.slug}">${esc(x.title)}</a></li>`).join('')}</ul></li>`).join(''),
+    mobileCats: categories.map(c => `<li><a href="${catLink(root, c)}">${esc(c.name)}</a></li>`).join(''),
     footerCats: categories.map(c => `<li><a href="${catLink(root, c)}">${esc(c.name)}</a></li>`).join(''),
     finderChips: categories.map(c => `<label class="chip"><input type="radio" name="category" value="${c.id}"><span>${esc(c.short)}</span></label>`).join(''),
     courseTotal: courses.length, finderDefault: defaults.map(s => courseRow(root, need(s))).join(''),
-    categories: categories.map((c, i) => catPanel(root, c, !i)).join(''), classes: nextClasses.map(x => classRow(x, x.topicName)).join('') || '<li class="cls--none">New dates are being finalised. <a href="#quote">Tell us which course you need</a> and we’ll contact you.</li>',
-    quoteForm: read('partials/quote-form.html'), pageName: p.name || 'Home', headTiles, scheduleFallback, classTotal: classTotal.toLocaleString('en-MY'), publicTotal, topicOptions: topics.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join(''),
+    categories: categories.map(c => catPanel(root, c)).join(''), classes: nextClasses.map(x => classRow(x, x.topicName)).join('') || '<li class="cls--none">New dates are being finalised. <a href="#quote">Tell us which course you need</a> and we’ll contact you.</li>',
+    quoteForm: read('partials/quote-form.html'), pageName: p.name || 'Home', headPhoto: picture(root, 'stage-soft', [540, 800, 1080], 1080, 675, '', '(min-width:768px) 60vw, 1px'), scheduleFallback, classTotal: classTotal.toLocaleString('en-MY'), publicTotal, topicOptions: topics.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join(''),
     photoWhy: picture(root, 'why', [480, 800, 1280], 1280, 902, 'Five participants working through an exercise together at a round table', '(min-width:1024px) 45vw, 100vw'),
     photoInsight: picture(root, 'insight-data', [480, 800, 1200], 1200, 900, 'A trainer pointing at a spreadsheet on a projector screen', '(min-width:1024px) 60vw, 100vw'),
   };

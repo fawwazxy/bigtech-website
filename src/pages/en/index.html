@@ -7,7 +7,6 @@
     <ul class="hero__facts"><li>{{iTick}}Registered with the Ministry of Finance</li><li>{{iTick}}Bumiputera owned</li><li>{{iTick}}Established 2011</li></ul>
   </div>
   <div class="hero__media">{{stage}}</div>
-  <div class="sky" aria-hidden="true">{{sky}}</div>
   <ul class="points">
     <li><span class="points__i">{{iAward}}</span><div><h2>HRD Corp training provider</h2><p>Claimable programmes for your team</p></div></li>
     <li><span class="points__i">{{iCalendar}}</span><div><h2>Public classes</h2><p>{{publicTotal}} courses with fixed dates</p></div></li>
@@ -18,6 +17,51 @@
 
 <section class="numbers" aria-label="Big Tech in numbers">
   <div class="wrap"><dl class="figures" data-figures>{{figures}}</dl></div>
+</section>
+
+<section class="section who" aria-labelledby="who-h">
+  <div class="wrap who__in">
+    <div class="who__text">
+      <h2 id="who-h">Who we are</h2>
+      <p class="who__line">HRD Corp training provider</p>
+      <p class="lead">Big Tech Sdn Bhd is a Bumiputera-owned human capital development and professional learning provider. We listen to your objectives and shape our workshops around them.</p>
+      <ul class="focus">
+        <li><h3>IT</h3><p>ICT training, including e-learning, certification and non-certification programmes.</p></li>
+        <li><h3>Soft skills</h3><p>Personal development programmes, including leadership, team building and motivation.</p></li>
+        <li><h3>Quality management</h3><p>ISO programmes, Lean Six Sigma and the Organisational Excellence series.</p></li>
+      </ul>
+      <p><a class="link" href="{{root}}about/">More about us{{arrow}}</a></p>
+    </div>
+    <figure class="film" data-film>
+      <div class="film__in"><video controls preload="none" playsinline width="352" height="624" poster="{{root}}assets/img/video-poster.webp" aria-label="Big Tech Malaysia company video" src="{{root}}assets/video/big-tech.mp4"></video></div>
+      <figcaption>See our training in 25 seconds</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section claim" aria-labelledby="claim-h">
+  <div class="wrap">
+    <h2 id="claim-h">What we do</h2>
+    <ol class="steps live">
+      <li><h3>Documentation</h3><p>We prepare the HRD Corp paperwork for trainers who are not registered.</p></li>
+      <li><h3>Train</h3><p>We run public classes and customised programmes for your team.</p></li>
+      <li><h3>Claim</h3><p>We handle the HRD Corp claim for those trainers.</p></li>
+      <li><h3>Certification</h3><p>Participants receive their certificates.</p></li>
+    </ol>
+    <p class="claim__note"><span class="tbc">[CONFIRM: these four steps]</span></p>
+    <div class="trainer">
+      <div><h3>A trainer without HRD Corp registration?</h3><p>We handle the paperwork, so you can focus on your training.</p></div>
+      <a class="btn" href="#quote" data-enquire="HRD Corp paperwork for a trainer who is not registered">Ask about trainer support{{arrow}}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section cats" aria-labelledby="cats-h">
+  <div class="wrap">
+    <h2 id="cats-h">One training partner for every kind of skill</h2>
+    <div class="cats__grid">{{categories}}</div>
+  </div>
+  {{ribbon}}
 </section>
 
 <section class="section classes" aria-labelledby="cls-h">
@@ -53,14 +97,6 @@
   </div>
 </section>
 
-<section class="section cats" aria-labelledby="cats-h">
-  <div class="wrap">
-    <h2 id="cats-h">One training partner for every kind of skill</h2>
-    <div class="cats__grid">{{categories}}</div>
-  </div>
-  {{ribbon}}
-</section>
-
 <section class="section why" aria-labelledby="why-h">
   <div class="wrap why__in">
     <div class="photo photo--br why__photo"><div class="live drift">{{photoWhy}}</div></div>
@@ -75,21 +111,6 @@
       <h3>We stay involved.</h3>
       <p>We help learning transfer from the classroom to the workplace.</p>
     </div>
-  </div>
-</section>
-
-<section class="section claim" aria-labelledby="claim-h">
-  {{outlineTiles}}
-  <div class="wrap">
-    <h2 id="claim-h">A trainer without HRD Corp registration? We handle the paperwork</h2>
-    <ol class="steps live">
-      <li><h3>Documentation</h3><p>We prepare the HRD Corp documents for your programme.</p></li>
-      <li><h3>Training</h3><p>You deliver your training.</p></li>
-      <li><h3>Claim</h3><p>We handle the HRD Corp claim.</p></li>
-      <li><h3>Certification</h3><p>Your participants receive their certificates.</p></li>
-    </ol>
-    <p class="claim__note"><span class="tbc">[CONFIRM: these four steps for trainers]</span></p>
-    <p><a class="btn btn--ghost" href="#quote" data-enquire="HRD Corp paperwork for a trainer who is not registered">Ask about trainer support{{arrow}}</a></p>
   </div>
 </section>
 
@@ -109,7 +130,7 @@
       <p><span class="tbc">[CONFIRM: wording adapted from Haslina Hamidon’s profile. Approval needed before it is shown as a quotation.]</span></p>
       <p><a class="link" href="{{root}}about/">Meet our founder{{arrow}}</a></p>
     </div>
-    <div class="founder__art">{{founderTiles}}<div class="founder__pic"><img src="{{root}}assets/img/founder.webp" width="210" height="218" alt="Portrait of Haslina Hamidon" loading="lazy" decoding="async"></div></div>
+    <div class="founder__art"><div class="founder__pic"><img src="{{root}}assets/img/founder.webp" width="210" height="218" alt="Portrait of Haslina Hamidon" loading="lazy" decoding="async"></div></div>
   </div>
 </section>
 
@@ -136,7 +157,11 @@
       <h2 id="quote-h">Tell us what your team needs.</h2>
       <p class="lead">Share a few details and we’ll recommend a suitable programme.</p>
       <p>Prefer to talk? Call <a href="tel:+60364114143">+603-6411 4143</a> or <a href="{{whatsapp}}" rel="noopener">message us on WhatsApp</a>. <span class="tbc">[CONFIRM: WhatsApp number]</span></p>
-      {{quoteTiles}}
+      <ul class="reach">
+        <li>{{iMail}}<a href="mailto:enquiry@bigtechmalaysia.com">enquiry@bigtechmalaysia.com</a></li>
+        <li>{{iClock}}<span>8:30 AM – 5:30 PM <span class="tbc">[CONFIRM: days]</span></span></li>
+        <li>{{iPin}}<span>Unit 610, Block B, Pusat Dagangan Phileo Damansara 1, Jalan 16/11, Seksyen 16, 46350 Petaling Jaya</span></li>
+      </ul>
     </div>
     {{quoteForm}}
   </div>
