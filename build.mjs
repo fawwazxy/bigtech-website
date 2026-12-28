@@ -8,10 +8,13 @@ const read = f => fs.readFileSync(path.join(S, f), 'utf8');
 
 const config = {
   domain: 'https://bigtechmalaysia.com',
-  whatsapp: '601111550413',   // TO CONFIRM: which number is used for WhatsApp
+  phone: '+603-3850 6512',
+  address: { street: 'Plaza Mont Kiara', city: 'Kuala Lumpur' },   // TO CONFIRM: unit number, road and postcode
+  whatsapp: '',               // Digits only, with 60 in front. Empty = the WhatsApp links are hidden
   draft: true,                // Keeps every page out of search engines. Set to false at launch
   formEndpoint: '',           // Empty = form is not connected, and says so when submitted
 };
+const tel = config.phone.replace(/[^+\d]/g, '');
 const wa = topic => `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(`Hello Big Tech, I'd like to know more about ${topic}.`)}`;
 
 const categories = JSON.parse(read('data/categories.json')), cats = Object.fromEntries(categories.map(c => [c.id, c.name]));
@@ -65,12 +68,12 @@ const ribbon = `<div class="ribbon" aria-hidden="true"><div class="live ribbon__
 /* ---------- Pages ---------- */
 const stub = t => `<section class="section"><div class="wrap stub"><h1>${esc(t)}</h1><p class="lead">This page is built in the next stage, after the home page is approved.</p><p><a class="btn btn--line" href="{{home}}">Back to the home page</a></p></div></section>`;
 const pages = [
-  { out: 'index.html', title: 'HRD Corp Claimable Training in Malaysia | Big Tech Sdn Bhd', desc: 'IT, certification, AI, soft skills and quality management training across Malaysia. Join a public class or book customised training for your team.', body: read('pages/en/index.html'), home: true, dark: true },
-  { out: 'public-schedule/index.html', path: 'public-schedule/', name: 'Public schedule', nav: 'Schedule', title: 'Public Training Schedule | Big Tech Sdn Bhd', desc: 'Find upcoming public classes by month and topic, then enquire online.', body: read('pages/en/public-schedule.html'), dark: true },
+  { out: 'index.html', title: 'HRD Corp Claimable Training in Malaysia | Big Tech Sdn Bhd', desc: 'IT, certification, AI, soft skills and quality management training across Malaysia. Join a public class or book customised training for your team.', body: read('pages/en/index.html'), home: true },
+  { out: 'public-schedule/index.html', path: 'public-schedule/', name: 'Public schedule', nav: 'Schedule', title: 'Public Training Schedule | Big Tech Sdn Bhd', desc: 'Find upcoming public classes by month and topic, then enquire online.', body: read('pages/en/public-schedule.html') },
   ...[['training/', 'Training', 'Training'], ...categories.map(c => [`training/${c.id}/`, c.name, 'Training']), ['hrd-corp-claims/', 'HRD Corp claims', 'Claims'], ['about/', 'About', 'About'], ['gallery/', 'Gallery', 'About'], ['insights/', 'Insights', 'Insights'], ['contact/', 'Contact', 'Contact'], ['privacy-policy/', 'Privacy policy', '']]
     .map(([p, t, nav]) => ({ out: p + 'index.html', title: `${t} | Big Tech Sdn Bhd`, body: stub(t), nav, stub: true })),
 ];
-const orgLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'EducationalOrganization', name: 'Big Tech Sdn Bhd', url: config.domain + '/', logo: config.domain + '/assets/img/logo-symbol.svg', slogan: 'Building. Intelligent. Generation.', foundingDate: '2011-02-01', founder: { '@type': 'Person', name: 'Haslina Hamidon' }, email: 'enquiry@bigtechmalaysia.com', telephone: '+60364114143', address: { '@type': 'PostalAddress', streetAddress: 'Unit 610, Block B, Pusat Dagangan Phileo Damansara 1, Jalan 16/11, Seksyen 16', postalCode: '46350', addressLocality: 'Petaling Jaya', addressRegion: 'Selangor', addressCountry: 'MY' } });
+const orgLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'EducationalOrganization', name: 'Big Tech Sdn Bhd', url: config.domain + '/', logo: config.domain + '/assets/img/logo-symbol.svg', slogan: 'Building. Intelligent. Generation.', foundingDate: '2011-02-01', founder: { '@type': 'Person', name: 'Haslina Hamidon' }, email: 'enquiry@bigtechmalaysia.com', telephone: tel, address: { '@type': 'PostalAddress', streetAddress: config.address.street, addressLocality: config.address.city, addressCountry: 'MY' } });
 
 // Files are overwritten in place. Nothing is deleted, so a page or photo removed from src/ has to be removed from site/ by hand.
 fs.cpSync(path.join(S, 'assets'), path.join(O, 'assets'), { recursive: true, filter: f => !f.endsWith('.js') });
@@ -90,7 +93,8 @@ for (const p of pages) {
   const root = '../'.repeat(p.out.split('/').length - 1), home = p.home ? '' : root + 'index.html';
   const cur = Object.fromEntries(['Training', 'Schedule', 'Claims', 'About', 'Insights', 'Contact'].map(n => ['cur' + n, p.nav === n ? ' aria-current="page"' : '']));
   const v = {
-    root, home, arrow, ...icons, ...cur, whatsapp: esc(wa('your training programmes')), formEndpoint: config.formEndpoint, year: new Date().getFullYear(), heroGrid: heroGrid(root), logos, figures, stage: stage(root), ribbon,
+    root, home, arrow, ...icons, ...cur, phone: config.phone, tel, address: `${config.address.street}, ${config.address.city}`,
+    waBar: config.whatsapp ? `<a href="${esc(wa('your training programmes'))}" rel="noopener">${icons.iChat}WhatsApp</a>` : '', waLine: config.whatsapp ? ` or <a href="${esc(wa('your training programmes'))}" rel="noopener">message us on WhatsApp</a>.` : '. <span class="tbc">[WHATSAPP NUMBER: to be supplied]</span>', formEndpoint: config.formEndpoint, year: new Date().getFullYear(), heroGrid: heroGrid(root), logos, figures, stage: stage(root), ribbon,
     searchPages: searchPages.map(([u, n, l, k]) => `<li class="qs__row" data-k="${esc(`${n} ${k}`)}"><a href="${root}${u}"><strong>${esc(n)}</strong><span>${esc(l)}</span></a></li>`).join(''),
     megaItems: categories.map(c => `<li><a class="mega__cat" href="${catLink(root, c)}"><strong>${esc(c.name)}</strong></a><p>${esc(c.line)}</p><ul>${examples(c).map(x => `<li><a href="${catLink(root, c)}#${x.slug}">${esc(x.title)}</a></li>`).join('')}</ul></li>`).join(''),
     mobileCats: categories.map(c => `<li><a href="${catLink(root, c)}">${esc(c.name)}</a></li>`).join(''),
@@ -123,7 +127,7 @@ ${p.stub || config.draft ? '<meta name="robots" content="noindex, nofollow">\n' 
 <link rel="stylesheet" href="${root}assets/css/site.css">
 <script src="${root}assets/js/site.js" defer></script>
 </head>
-<body${p.dark ? ' class="dark-top"' : ''}>
+<body>
 ${fill(read('partials/header.html'))}
 <main id="main" tabindex="-1">
 ${fill(p.body)}
